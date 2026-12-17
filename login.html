@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f5f8f0">
+  <meta name="description" content="Entre na sua conta PoupeFruti.">
+  <title>Entrar — PoupeFruti</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root{--green:#188b37;--deep:#10451f;--orange:#f57916;--ink:#17251a;--muted:#66716a;--line:#e3e9e0}
+    *{box-sizing:border-box}body{margin:0;min-height:100vh;color:var(--ink);background:#f5f8f0;font-family:'DM Sans',sans-serif;display:flex;flex-direction:column}a{color:inherit;text-decoration:none}button,input{font:inherit}
+    header{height:72px;background:#fff;border-bottom:1px solid #edf0eb}.nav{max-width:1160px;height:100%;padding:0 24px;margin:auto;display:flex;align-items:center;justify-content:space-between}.brand{display:flex;align-items:center;gap:9px;color:var(--deep);font:900 28px 'Nunito',sans-serif;letter-spacing:-1.4px}.brand b{color:var(--orange)}.brand-mark{font-size:30px;color:var(--green)}.back{font-weight:700;color:#35533c;font-size:14px}.back:hover,.text-link:hover{color:var(--green)}
+    main{flex:1;display:grid;place-items:center;padding:44px 20px}.layout{width:min(100%,980px);display:grid;grid-template-columns:1fr 1fr;gap:58px;align-items:center}.intro{padding:12px 0}.tag{display:inline-flex;gap:8px;align-items:center;padding:8px 13px;border-radius:22px;background:#e6f1dd;color:#286c34;font-weight:700;font-size:13px}.intro h1{font:900 clamp(36px,4.5vw,54px)/1.04 'Nunito',sans-serif;letter-spacing:-1.8px;color:var(--deep);margin:18px 0 12px}.intro h1 span{color:var(--orange)}.intro p{max-width:430px;font-size:16px;line-height:1.6;color:#526057;margin:0}.perks{margin-top:28px;display:grid;gap:15px}.perk{display:flex;align-items:center;gap:12px;color:#244b2d;font-size:14px;font-weight:700}.perk-icon{height:38px;width:38px;border-radius:50%;background:#e5f1dc;color:var(--green);display:grid;place-items:center;font-size:19px}
+    .form-card{background:white;border:1px solid #e9eee6;border-radius:23px;padding:35px;box-shadow:0 18px 55px #24422212}.form-card h2{font:900 27px 'Nunito',sans-serif;color:var(--deep);margin:0 0 5px}.form-card .helper{margin:0 0 25px;color:var(--muted);font-size:14px}.field{margin-bottom:18px}.field label{display:block;font-weight:700;font-size:13px;margin-bottom:7px;color:#344238}.field input{width:100%;height:49px;border:1px solid #dce4da;border-radius:11px;padding:0 14px;outline:none;color:var(--ink);background:#fff}.field input::placeholder{color:#9aa39b}.field input:focus{border-color:var(--green);box-shadow:0 0 0 3px #188b371a}.password-wrap{position:relative}.password-wrap input{padding-right:72px}.toggle{position:absolute;right:11px;top:50%;transform:translateY(-50%);border:0;background:none;color:#52705a;font-size:12px;font-weight:700;padding:8px}.text-link{color:#187b30;text-decoration:underline;text-underline-offset:2px;font-weight:700}.forgot{display:block;text-align:right;font-size:13px;margin:-7px 0 20px}.submit{height:49px;width:100%;border:0;border-radius:26px;background:var(--green);color:#fff;font-weight:800;box-shadow:0 5px 14px #188b3727}.submit:hover{background:#12762c}.submit:focus-visible,.toggle:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #f7a155;outline-offset:2px}.status{display:none;margin:14px 0 0;padding:11px 13px;border-radius:10px;background:#fff4e6;color:#794314;font-size:13px;line-height:1.5}.status.show{display:block}.signup{text-align:center;font-size:13px;color:#69746c;margin:19px 0 0}.signup a{font-weight:800;color:#187b30}
+    footer{text-align:center;padding:18px;color:#778178;font-size:12px}
+    @media(max-width:760px){header{height:64px}.nav{padding:0 18px}.brand{font-size:24px}.back{font-size:13px}main{padding:30px 16px}.layout{grid-template-columns:1fr;gap:24px;max-width:480px}.intro{padding:0}.intro h1{font-size:39px;margin:13px 0 9px}.intro p{font-size:14px}.perks{display:none}.form-card{padding:27px 23px}.form-card h2{font-size:24px}}
+    @media(max-width:380px){.nav{padding:0 13px}.brand{font-size:22px}.back{font-size:12px}.form-card{padding:23px 18px}.intro h1{font-size:35px}}
+  </style>
+</head>
+<body>
+  <header><nav class="nav" aria-label="Navegação principal"><a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true">◒</span><span>Poupe<b>Fruti</b></span></a><a class="back" href="index.html">← Voltar ao início</a></nav></header>
+  <main>
+    <div class="layout">
+      <section class="intro" aria-labelledby="page-title">
+        <div class="tag">♧ &nbsp; Que bom ter você de volta</div>
+        <h1>Continue economizando com <span>mais propósito.</span></h1>
+        <p>Entre na sua conta e encontre sacolões fresquinhos pertinho de você.</p>
+        <div class="perks"><div class="perk"><span class="perk-icon">⌕</span>Ofertas selecionadas no seu bairro</div><div class="perk"><span class="perk-icon">♡</span>Mais economia, menos desperdício</div></div>
+      </section>
+      <section class="form-card" aria-labelledby="form-title">
+        <h2 id="form-title">Entrar na minha conta</h2>
+        <p class="helper">Informe seus dados para continuar.</p>
+        <form id="login-form">
+          <div class="field"><label for="email">E-mail</label><input id="email" name="email" type="email" placeholder="voce@exemplo.com" autocomplete="email" required></div>
+          <div class="field"><label for="password">Senha</label><div class="password-wrap"><input id="password" name="password" type="password" placeholder="Digite sua senha" autocomplete="current-password" required><button class="toggle" id="toggle-password" type="button" aria-label="Mostrar senha" aria-pressed="false">Mostrar</button></div></div>
+          <a class="text-link forgot" href="#recuperar-senha">Esqueci minha senha</a>
+          <button class="submit" type="submit">Entrar</button>
+          <p class="status" id="form-status" role="status">Os dados foram validados. A autenticação ainda precisa ser conectada ao serviço de contas.</p>
+        </form>
+        <p class="signup">Ainda não tem uma conta? <a href="cadastro.html">Criar conta</a></p>
+      </section>
+    </div>
+  </main>
+  <footer>© 2026 PoupeFruti · Menos desperdício, mais comida boa para todo mundo.</footer>
+  <script>
+    const email = document.getElementById('email');
+    const password = document.getElementById('password');
+    const form = document.getElementById('login-form');
+    const toggle = document.getElementById('toggle-password');
+    const status = document.getElementById('form-status');
+    const updateValidity = () => {
+      email.setCustomValidity(email.validity.valueMissing ? 'Informe seu e-mail.' : email.validity.typeMismatch ? 'Digite um endereço de e-mail válido.' : '');
+      password.setCustomValidity(password.validity.valueMissing ? 'Informe sua senha.' : '');
+    };
+    [email, password].forEach(field => field.addEventListener('input', updateValidity));
+    form.addEventListener('submit', updateValidity);
+    toggle.addEventListener('click', () => {
+      const showing = password.type === 'password';
+      password.type = showing ? 'text' : 'password';
+      toggle.textContent = showing ? 'Ocultar' : 'Mostrar';
+      toggle.setAttribute('aria-label', showing ? 'Ocultar senha' : 'Mostrar senha');
+      toggle.setAttribute('aria-pressed', String(showing));
+    });
+    form.addEventListener('submit', event => {
+      event.preventDefault();
+      status.textContent = 'Os dados foram validados. A autenticação ainda precisa ser conectada ao serviço de contas.';
+      status.classList.add('show');
+    });
+    document.querySelector('.forgot').addEventListener('click', event => {
+      event.preventDefault();
+      status.textContent = 'A recuperação de senha ainda não está disponível.';
+      status.classList.add('show');
+    });
+  </script>
+</body>
+</html>
