@@ -52,6 +52,103 @@
     const marketName = document.getElementById('market-name');
     const marketStatus = document.getElementById('market-status');
     const tokenKey = 'poupefruti_token';
+    const offerForm = document.getElementById('offer-form');
+    const feedback = document.getElementById('offer-feedback');
+    const submitOffer = offerForm.querySelector('button');
+    const offerList = document.getElementById('offer-list');
+    const orderList = document.getElementById('order-list');
+    let refreshVersion = 0;
+    const money = value => Number(value).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    const dateTime = value => value ? new Date(value).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo' }) : '—';
+
+    async function marketRequest(path, options = {}) {
+      const response = await fetch('http://127.0.0.1:5000/api/market/' + path, {
+        ...options,
+        headers: { ...options.headers, Authorization: 'Bearer ' + localStorage.getItem(tokenKey) }
+      });
+      if (response.status === 401) {
+        goToLogin();
+        throw new Error('Sessão encerrada.');
+      }
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || 'Não foi possível carregar os dados.');
+      return data;
+    }
+
+    function renderList(element, rows, emptyText, describe) {
+      element.replaceChildren();
+      if (!rows.length) {
+        element.textContent = emptyText;
+        return;
+      }
+      const list = document.createElement('ul');
+      for (const row of rows) {
+        const item = document.createElement('li');
+        item.textContent = describe(row);
+        list.append(item);
+      }
+      element.append(list);
+    }
+
+    async function refreshDashboard() {
+      const id = marketSelect.value;
+      if (!id) return;
+      const version = ++refreshVersion;
+      submitOffer.disabled = true;
+      const metrics = ['active-offers', 'paid-orders', 'picked-orders'].map(key => document.getElementById(key));
+      metrics.forEach(item => item.textContent = '…');
+      offerList.textContent = orderList.textContent = 'Carregando…';
+      const query = '?market_id=' + encodeURIComponent(id);
+      const load = async (path, render, onError) => {
+        try {
+          const data = await marketRequest(path + query);
+          if (version === refreshVersion) render(data);
+        } catch (error) {
+          if (version === refreshVersion) onError(error.message);
+        }
+      };
+      await Promise.all([
+        load('summary', data => {
+          [data.active_offers, data.paid_pending_pickup, data.picked_up_today].forEach((value, index) => metrics[index].textContent = value ?? '—');
+        }, () => metrics.forEach(item => item.textContent = 'Erro')),
+        load('offers', rows => renderList(offerList, rows, 'Nenhum sacolão cadastrado.', row =>
+          `${row.title} · ${row.category} · ${money(row.price)} · Estoque ${row.quantity_available}/${row.quantity_total} · ${dateTime(row.pickup_starts_at)} até ${dateTime(row.pickup_ends_at)} · ${row.status}`
+        ), message => offerList.textContent = 'Erro: ' + message),
+        load('orders', rows => renderList(orderList, rows, 'Nenhum pedido encontrado.', row =>
+          `${row.offer_title} · Quantidade ${row.quantity} · ${money(row.total_amount)} · ${row.status} · Pago: ${dateTime(row.paid_at)} · Retirada: ${dateTime(row.picked_up_at)}`
+        ), message => orderList.textContent = 'Erro: ' + message)
+      ]);
+      if (version === refreshVersion) submitOffer.disabled = false;
+    }
+
+    offerForm.addEventListener('submit', async event => {
+      event.preventDefault();
+      const id = marketSelect.value;
+      if (!id) return;
+      const data = Object.fromEntries(new FormData(offerForm));
+      data.market_id = Number(id);
+      data.quantity_total = Number(data.quantity_total);
+      if (Number(data.original_price) < Number(data.price) || data.pickup_ends_at <= data.pickup_starts_at) {
+        feedback.textContent = 'Confira o preço original e a janela de retirada.';
+        return;
+      }
+      submitOffer.disabled = true;
+      feedback.textContent = 'Criando sacolão…';
+      try {
+        await marketRequest('offers', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(data)
+        });
+        offerForm.reset();
+        feedback.textContent = 'Sacolão criado com sucesso.';
+        await refreshDashboard();
+      } catch (error) {
+        feedback.textContent = 'Erro: ' + error.message;
+      } finally {
+        submitOffer.disabled = !marketSelect.value;
+      }
+    });
 
     function goToLogin() {
       localStorage.removeItem(tokenKey);
@@ -88,10 +185,21 @@
         const showMarket = () => {
           const market = markets.find(item => String(item.id) === marketSelect.value);
           if (market) marketName.textContent = market.name;
+          feedback.textContent = '';
+          refreshDashboard();
         };
         marketSelect.addEventListener('change', showMarket);
         showMarket();
         marketStatus.hidden = true;
       } catch (error) {
         marketSelect.replaceChildren(new Option('Mercados indisponíveis', ''));
-        marketStatus.
+        marketStatus.textContent = error instanceof TypeError
+          ? 'Não foi possível conectar à API. Verifique se o servidor está ligado.'
+          : error.message;
+      }
+    }
+
+    loadMarkets();
+  </script>
+</body>
+</html>
