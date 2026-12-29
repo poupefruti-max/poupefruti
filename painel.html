@@ -10,7 +10,10 @@
   <style>
     :root{--green:#188b37;--deep:#10451f;--orange:#f57916;--ink:#17251a;--muted:#66716a;--line:#e3e9e0;--soft:#f5f8f0;--shadow:0 8px 28px #14301912}
     *{box-sizing:border-box}body{margin:0;background:var(--soft);color:var(--ink);font-family:'DM Sans',sans-serif}a{color:inherit;text-decoration:none}button,input,select,textarea{font:inherit}header{height:72px;background:white;border-bottom:1px solid var(--line)}.nav{height:100%;width:min(1440px,calc(100% - 48px));margin:auto;display:flex;align-items:center;justify-content:space-between;gap:18px}.brand{display:flex;align-items:center;gap:9px;color:var(--deep);font:900 29px 'Nunito',sans-serif;letter-spacing:-1.6px}.brand b{color:var(--orange)}.mark{position:relative;width:33px;height:33px;display:grid;place-items:center;color:var(--green);font-size:31px}.mark:after{content:'◒';position:absolute;left:4px;top:3px;color:var(--orange);font-size:27px;transform:rotate(-35deg)}.home-link{color:var(--green);font-size:14px;font-weight:800}
-    .shell{width:min(1440px,calc(100% - 48px));margin:26px auto 50px;display:grid;grid-template-columns:220px minmax(0,1fr);gap:25px;align-items:start}.sidebar,.card,.metric{background:white;border:1px solid var(--line);border-radius:17px;box-shadow:var(--shadow)}.sidebar{padding:18px 13px;position:sticky;top:18px}.sidebar h2{font:800 16px 'Nunito',sans-serif;color:var(--deep);margin:0 9px 13px}.sidebar a{display:block;padding:11px 10px;border-radius:10px;color:#405448;font-size:14px;font-weight:700}.sidebar a:hover,.sidebar a:first-of-type{background:#eaf5e5;color:#176b2d}.content{min-width:0}.heading{display:flex;justify-content:space-between;align-items:end;gap:16px;margin-bottom:17px}.eyebrow{display:inline-block;border-radius:20px;padding:6px 11px;background:#e5f1dc;color:#266b32;font-weight:800;font-size:12px}.heading h1{font:900 clamp(28px,3.3vw,40px)/1.1 'Nunito',sans-serif;color:var(--deep);margin:9px 0 4px}.heading p{margin:0;color:var(--muted);font-size:14px}.market-select{display:grid;gap:5px;min-width:210px;color:#405448;font-size:12px;font-weight:700}.market-select select,.field input,.field select,.field textarea{width:100%;border:1px solid #dce4da;border-radius:10px;background:white;color:var(--ink);padding:10px 12px;outline:none}.market-select select:focus,.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--green);box-shadow:0 0 0 3px #188b371a}.notice{padding:13px 16px;border:1px solid #e8d3ad;border-radius:12px;background:#fff7e9;color:#735020;font-size:14px;margin-bottom:16px}.notice[hidden]{display:none}.metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;margin-bottom:18px}.metric{padding:17px 18px}.metric span{display:block;color:#5c695f;font-size:13px;font-weight:700}.metric strong{display:block;font:900 30px 'Nunito',sans-serif;color:var(--deep);margin-top:5px}.card{padding:22px;margin-bottom:17px;scroll-margin-top:18px}.card h2{font:800 22px 'Nunito',sans-serif;color:var(--deep);margin:0 0 5px}.sub{color:var(--muted);font-size:13px;margin:0 0 18px;line-height:1.5}.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.field{display:grid;gap:6px;align-content:start;color:#34483a;font-size:13px;font-weight:700}.field.full{grid-column:1/-1}.field textarea{resize:vertical;min-height:70px}.primary{margin-top:16px;border:0;border-radius:24px;padding:12px 21px;background:var(--green);color:white;font-weight:800}.primary:disabled{background:#a9b7a9;cursor:not-allowed}.empty{padding:18px;border:1px dashed #d6e2d1;border-radius:12px;background:#f8faf6;color:var(--muted);font-size:14px}.pickup-form{display:flex;gap:12px;align-items:end}.pickup-form .field{flex:1}.pickup-form .primary{margin:0}.hint{font-size:12px;color:var(--muted);margin:10px 0 0}
+    .shell{width:min(1440px,calc(100% - 48px));margin:26px auto 50px;display:grid;grid-template-columns:220px minmax(0,1fr);gap:25px;align-items:start}.sidebar,.card,.metric{background:white;border:1px solid var(--line);border-radius:17px;box-shadow:var(--shadow)}.sidebar{padding:18px 13px;position:sticky;top:18px}.sidebar h2{font:800 16px 'Nunito',sans-serif;color:var(--deep);margin:0 9px 13px}.sidebar a{display:block;padding:11px 10px;border-radius:10px;color:#405448;font-size:14px;font-weight:700}.sidebar a:hover,.sidebar a:first-of-type{background:#eaf5e5;color:#176b2d}.content{min-width:0}.heading{display:flex;justify-content:space-between;align-items:end;gap:16px;margin-bottom:17px}.eyebrow{display:inline-block;border-radius:20px;padding:6px 11px;background:#e5f1dc;color:#266b32;font-weight:800;font-size:12px}.heading h1{font:900 clamp(28px,3.3vw,40px)/1.1 'Nunito',sans-serif;color:var(--deep);margin:9px 0 4px}.heading p{margin:0;color:var(--muted);font-size:14px}.market-select{display:grid;gap:5px;min-width:210px;color:#405448;font-size:12px;font-weight:700}.market-select select,.field input,.field select,.field textarea{width:100%;border:1px solid #dce4da;border-radius:10px;background:white;color:var(--ink);padding:10px 12px;outline:none}.market-select select:focus,.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--green);box-shadow:0 0 0 3px #188b371a}.notice{padding:13px 16px;border:1px solid #e8d3ad;border-radius:12px;background:#fff7e9;color:#735020;font-size:14px;margin-bottom:16px}.notice[hidden]{display:none}.metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;margin-bottom:18px}.metric{padding:17px 18px}.metric span{display:block;color:#5c695f;font-size:13px;font-weight:700}.metric strong{display:block;font:900 30px 'Nunito',sans-serif;color:var(--deep);margin-top:5px}.card{padding:22px;margin-bottom:17px;scroll-margin-top:18px}.card h2{font:800 22px 'Nunito',sans-serif;color:var(--deep);margin:0 0 5px}.sub{color:var(--muted);font-size:13px;margin:0 0 18px;line-height:1.5}.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.field{display:grid;gap:6px;align-content:start;color:#34483a;font-size:13px;font-weight:700}.field.full{grid-column:1/-1}.field textarea{resize:vertical;min-height:70px}.primary{margin-top:16px;border:0;border-radius:24px;padding:12px 21px;background:var(--green);color:white;font-weight:800}.primary:disabled{background:#a9b7a9;cursor:not-allowed}.empty{padding:18px;border:1px dashed #d6e2d1;border-radius:12px;background:#f8faf6;color:var(--muted);font-size:14px}.pickup-form{display:flex;gap:12px;align-items:end}.pickup-form .field{flex:1}.pickup-form .primary{margin:0}.hint{font-size:12px;color:var(--muted);margin:10px 0 0}.hint--error{color:#b3261e;font-weight:800}.hint--ok{color:#176b2d;font-weight:800}
+button:not(:disabled),[role="button"]:not([aria-disabled="true"]),a[href],.chip,.home-link,.market-select select,.primary,.login-link,.action-link,.state-link,.text-link,.back,.toggle,.logout,.signup-link,.my-orders,.see-all,.sort,.retry-button{ cursor: pointer; }
+button:disabled,[aria-disabled="true"],[disabled]{ cursor: not-allowed; }
+.primary:not(:disabled):hover{ filter: brightness(1.08); }
     @media(max-width:900px){.shell{grid-template-columns:1fr}.sidebar{position:static;display:flex;flex-wrap:wrap;gap:4px}.sidebar h2{width:100%;margin-bottom:3px}.heading{align-items:start;flex-direction:column}.market-select{width:100%}}
     @media(max-width:600px){.nav,.shell{width:calc(100% - 28px)}.brand{font-size:23px}header{height:62px}.shell{margin-top:15px;gap:14px}.metrics,.form-grid{grid-template-columns:1fr}.field.full{grid-column:auto}.card{padding:17px}.pickup-form{align-items:stretch;flex-direction:column}}
   </style>
@@ -22,6 +25,7 @@
     <div class="content">
       <div class="heading"><div><span class="eyebrow">Área do mercado</span><h1>Painel do mercado</h1><p id="market-name">Gerencie seus sacolões e acompanhe as retiradas.</p></div><label class="market-select">Mercado<select id="market-select" disabled><option>Carregando mercados…</option></select></label></div>
       <div class="notice" id="market-status" role="status">Carregando mercados…</div>
+      <div class="notice" id="approval-notice" role="status" hidden>Seu mercado está aguardando aprovação. Enquanto não for aprovado, não é possível criar sacolões.</div>
       <section id="resumo" aria-label="Resumo do mercado" class="metrics">
         <div class="metric"><span>Sacolões ativos</span><strong id="active-offers">—</strong></div>
         <div class="metric"><span>Pagos aguardando retirada</span><strong id="paid-orders">—</strong></div>
@@ -44,7 +48,7 @@
       </section>
       <section class="card" id="meus-sacoloes"><h2>Meus sacolões</h2><p class="sub">Ofertas e estoque do mercado selecionado.</p><div id="offer-list" class="empty" role="status">Selecione um mercado para carregar.</div></section>
       <section class="card" id="pedidos"><h2>Pedidos</h2><p class="sub">Acompanhe os pedidos e as retiradas do mercado.</p><div id="order-list" class="empty" role="status">Selecione um mercado para carregar.</div></section>
-      <section class="card" id="validar"><h2>Validar retirada</h2><p class="sub">Informe o código apresentado pelo comprador para confirmar a retirada.</p><form class="pickup-form"><label class="field">Código de retirada<input type="text" placeholder="PF-…" autocomplete="off"></label><button class="primary" type="button" disabled>Confirmar retirada</button></form><p class="hint">A confirmação ficará disponível quando o mercado estiver conectado.</p></section>
+      <section class="card" id="validar"><h2>Validar retirada</h2><p class="sub">Informe o código apresentado pelo comprador para confirmar a retirada.</p><form class="pickup-form"><label class="field">Código de retirada<input type="text" placeholder="PF-…" autocomplete="off"></label><button class="primary" type="submit" disabled>Confirmar retirada</button></form><p id="pickup-feedback" class="hint" role="status"></p></section>
     </div>
   </main>
   <script>
@@ -57,9 +61,22 @@
     const submitOffer = offerForm.querySelector('button');
     const offerList = document.getElementById('offer-list');
     const orderList = document.getElementById('order-list');
+    const pickupForm = document.querySelector('#validar form');
+    const pickupInput = pickupForm.querySelector('input');
+    const pickupButton = pickupForm.querySelector('button');
+    const pickupFeedback = document.getElementById('pickup-feedback');
+    const approvalNotice = document.getElementById('approval-notice');
     let refreshVersion = 0;
+    let marketApproved = false;
     const money = value => Number(value).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
     const dateTime = value => value ? new Date(value).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo' }) : '—';
+    const statusLabel = status => ({
+      picked_up: 'Retirado',
+      confirmed: 'Pago, aguardando retirada',
+      pending_payment: 'Aguardando pagamento',
+      cancelled: 'Cancelado',
+      expired: 'Expirado',
+    }[status] || status);
 
     async function marketRequest(path, options = {}) {
       const response = await fetch('http://127.0.0.1:5000/api/market/' + path, {
@@ -115,10 +132,10 @@
           `${row.title} · ${row.category} · ${money(row.price)} · Estoque ${row.quantity_available}/${row.quantity_total} · ${dateTime(row.pickup_starts_at)} até ${dateTime(row.pickup_ends_at)} · ${row.status}`
         ), message => offerList.textContent = 'Erro: ' + message),
         load('orders', rows => renderList(orderList, rows, 'Nenhum pedido encontrado.', row =>
-          `${row.offer_title} · Quantidade ${row.quantity} · ${money(row.total_amount)} · ${row.status} · Pago: ${dateTime(row.paid_at)} · Retirada: ${dateTime(row.picked_up_at)}`
+          `${row.offer_title} · Quantidade ${row.quantity} · ${money(row.total_amount)} · ${statusLabel(row.status)} · Pago: ${dateTime(row.paid_at)} · Retirada: ${dateTime(row.picked_up_at)}`
         ), message => orderList.textContent = 'Erro: ' + message)
       ]);
-      if (version === refreshVersion) submitOffer.disabled = false;
+      if (version === refreshVersion) submitOffer.disabled = !marketApproved || !marketSelect.value;
     }
 
     offerForm.addEventListener('submit', async event => {
@@ -147,6 +164,41 @@
         feedback.textContent = 'Erro: ' + error.message;
       } finally {
         submitOffer.disabled = !marketSelect.value;
+      }
+    });
+
+    pickupForm.addEventListener('submit', async event => {
+      event.preventDefault();
+      const id = marketSelect.value;
+      if (!id) return;
+      const code = pickupInput.value.trim();
+      if (!code) {
+        pickupFeedback.textContent = 'Informe o código de retirada.';
+        return;
+      }
+      pickupButton.disabled = true;
+      pickupFeedback.textContent = 'Validando retirada…';
+      pickupFeedback.className = 'hint';
+      try {
+        const response = await fetch('http://127.0.0.1:5000/api/market/orders/validate-pickup', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: 'Bearer ' + localStorage.getItem(tokenKey)
+          },
+          body: JSON.stringify({ market_id: Number(id), pickup_code: code })
+        });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || 'Não foi possível validar a retirada.');
+        pickupFeedback.textContent = 'Retirada confirmada com sucesso.';
+        pickupFeedback.className = 'hint hint--ok';
+        pickupInput.value = '';
+        await refreshDashboard();
+      } catch (error) {
+        pickupFeedback.textContent = 'Erro: ' + (error.message || 'Não foi possível validar a retirada.');
+        pickupFeedback.className = 'hint hint--error';
+      } finally {
+        pickupButton.disabled = !marketSelect.value;
       }
     });
 
@@ -184,8 +236,21 @@
         marketSelect.disabled = markets.length === 1;
         const showMarket = () => {
           const market = markets.find(item => String(item.id) === marketSelect.value);
-          if (market) marketName.textContent = market.name;
+          if (market) {
+            marketName.textContent = market.name;
+            // Aviso de mercado aguardando aprovação.
+            const approved = market.is_verified === true && market.is_active === true;
+            marketApproved = approved;
+            approvalNotice.hidden = approved;
+            submitOffer.disabled = !approved || !marketSelect.value;
+            if (!approved) {
+              feedback.textContent = '';
+              pickupFeedback.textContent = '';
+            }
+          }
           feedback.textContent = '';
+          pickupFeedback.textContent = '';
+          pickupButton.disabled = !marketSelect.value;
           refreshDashboard();
         };
         marketSelect.addEventListener('change', showMarket);

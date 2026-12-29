@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#f5f8f0">
+    <meta name="description" content="Cadastre seu minimercado no PoupeFruti e venda sacolões de hortifrúti ainda bons, reduzindo o desperdício.">
+    <title>Para mercados — PoupeFruti</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
+    <style>
+      :root{--green:#188b37;--deep:#10451f;--orange:#f57916;--mint:#eef7e9;--ink:#17251a;--muted:#66716a;--line:#e3e9e0}
+      *{box-sizing:border-box}body{margin:0;min-height:100vh;color:var(--ink);background:#f5f8f0;font-family:'DM Sans',sans-serif;display:flex;flex-direction:column}a{color:inherit;text-decoration:none}button,input,select,textarea{font:inherit}
+      button:not(:disabled),[role="button"]:not([aria-disabled="true"]),a[href]{ cursor: pointer; }
+      button:disabled,[aria-disabled="true"],[disabled]{ cursor: not-allowed; }
+      button:not(:disabled):hover{ filter: brightness(1.08); }
+      header{height:72px;background:#fff;border-bottom:1px solid #edf0eb}.nav{max-width:1160px;height:100%;padding:0 24px;margin:auto;display:flex;align-items:center;justify-content:space-between}.brand{display:flex;align-items:center;gap:9px;color:var(--deep);font:900 28px 'Nunito',sans-serif;letter-spacing:-1.4px}.brand b{color:var(--orange)}.brand-mark{font-size:30px;color:var(--green)}.back{font-weight:700;color:#35533c;font-size:14px}.back:hover,.text-link:hover{color:var(--green)}
+      main{flex:1;padding:44px 20px}.wrap{max-width:980px;margin:0 auto}
+      .section{margin-bottom:40px}.section h2{font:900 27px 'Nunito',sans-serif;color:var(--deep);margin:0 0 10px}.section p{color:#526057;font-size:15px;line-height:1.6;margin:0}
+      .eyebrow{display:inline-flex;align-items:center;gap:8px;padding:8px 13px;border-radius:22px;background:#e6f1dd;color:#286c34;font-weight:700;font-size:13px}.eyebrow span{color:var(--orange)}
+      .benefits{display:grid;gap:20px;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:24px}.benefit{background:white;border:1px solid #e9eee6;border-radius:17px;padding:22px;box-shadow:0 10px 30px #24422208}.benefit-icon{width:42px;height:42px;border-radius:50%;background:#e5f1dc;color:var(--green);display:grid;place-items:center;font-size:20px;margin-bottom:14px}.benefit h3{font:800 18px 'Nunito',sans-serif;color:var(--deep);margin:0 0 8px}.benefit p{font-size:14px;color:#526057;line-height:1.55;margin:0}
+      .steps{display:grid;gap:16px;margin-top:24px}.step{display:flex;gap:14px;align-items:flex-start;padding:20px;border:1px solid #e9eee6;border-radius:17px;background:white}.step-number{flex:0 0 34px;width:34px;height:34px;background:var(--green);color:#fff;border-radius:50%;display:grid;place-items:center;font:800 16px 'Nunito',sans-serif;color:#fff}.step h3{font:800 18px 'Nunito',sans-serif;color:var(--deep);margin:0 0 6px}.step p{font-size:14px;color:#526057;line-height:1.55;margin:0}
+      .note{background:#fff8ed;border:1px solid #f4d3a8;border-radius:13px;padding:16px;margin-top:20px;font-size:14px;color:#70420e;line-height:1.6}
+      .form-card{background:white;border:1px solid #e9eee6;border-radius:23px;padding:35px;box-shadow:0 18px 55px #24422212;margin-top:24px}.form-card h2{font:900 27px 'Nunito',sans-serif;color:var(--deep);margin:0 0 5px}.form-card .helper{margin:0 0 25px;color:var(--muted);font-size:14px}
+      .field{margin-bottom:18px}.field label{display:block;font-weight:700;font-size:13px;margin-bottom:7px;color:#344238}.field input,.field select,.field textarea{width:100%;height:49px;border:1px solid #dce4da;border-radius:11px;padding:0 14px;outline:none;color:var(--ink);background:#fff}.field textarea{min-height:100px;padding:12px 14px;resize:vertical}.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--green);box-shadow:0 0 0 3px #188b371a}
+      .field-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.field.full{grid-column:1/-1}
+      .submit{height:49px;width:100%;border:0;border-radius:26px;background:var(--green);color:#fff;font-weight:800;box-shadow:0 5px 14px #188b3727}.submit:hover{background:#12762c}.submit:disabled{background:#aab6aa;cursor:not-allowed;box-shadow:none}
+      .status{display:none;margin:14px 0 0;padding:11px 13px;border-radius:10px;background:#fff4e6;color:#794314;font-size:13px;line-height:1.5}.status.show{display:block}
+      .success{display:none;margin:14px 0 0;padding:16px;border-radius:13px;background:#edf6e8;color:#225c2d;border:1px solid #dcefd1;font-size:14px;line-height:1.6}.success.show{display:block}
+      .market-status{background:#fff;border:1px solid #e9eee6;border-radius:17px;padding:24px;margin-top:24px;box-shadow:0 10px 30px #24422208}.market-status h2{font:900 22px 'Nunito',sans-serif;color:var(--deep);margin:0 0 10px}.market-status p{font-size:14px;color:#526057;margin:0 0 16px}.market-status .pill{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border-radius:22px;background:#e6f1dd;color:#286c34;font-weight:800;font-size:13px}
+      .link-button{color:var(--green);font-weight:800;text-decoration:underline;text-underline-offset:2px}
+      footer{text-align:center;padding:18px;color:#778178;font-size:12px}
+      @media(max-width:760px){header{height:64px}.nav{padding:0 18px}.brand{font-size:24px}main{padding:30px 16px}.benefits{grid-template-columns:1fr}.field-row{grid-template-columns:1fr}}
+    </style>
+  </head>
+  <body>
+    <header><nav class="nav" aria-label="Navegação principal"><a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true">◒</span><span>Poupe<b>Fruti</b></span></a><a class="back" href="index.html">← Voltar ao início</a></nav></header>
+    <main>
+      <div class="wrap">
+        <section class="section" aria-labelledby="beneficios-title">
+          <div class="eyebrow">♧ &nbsp; Para minimercados<span>· sem custo para começar</span></div>
+          <h2 id="beneficios-title">Venda hortifrúti ainda bom, reduza perdas</h2>
+          <p>Montar sacolões no PoupeFruti é simples: você cadastra seu mercado, aguarda a aprovação e começa a receber pedidos já pagos. O modelo de cobrança (taxa, comissão ou gratuidade) ainda está sendo definido e será comunicado com antecedência.</p>
+          <div class="benefits">
+            <div class="benefit"><span class="benefit-icon">♻</span><h3>Menos desperdício</h3><p>Venda frutas, legumes e verduras ainda bons para consumo que iriam para o lixo.</p></div>
+            <div class="benefit"><span class="benefit-icon">▦</span><h3>Sacolões em minutos</h3><p>Monte e cadastre suas ofertas direto pelo painel, com preço, estoque e janela de retirada.</p></div>
+            <div class="benefit"><span class="benefit-icon">▤</span><h3>Pedidos já pagos</h3><p>O comprador paga pelo app e você valida a retirada com o código ou QR Code.</p></div>
+          </div>
+        </section>
+
+        <section class="section" aria-labelledby="como-funciona-title">
+          <h2 id="como-funciona-title">Como funciona para o mercado</h2>
+          <div class="steps">
+            <div class="step"><span class="step-number">1</span><div><h3>Cadastre seu mercado</h3><p>Informe nome, endereço, contato e descrição. Se não tiver conta, crie uma com e-mail e senha.</p></div></div>
+            <div class="step"><span class="step-number">2</span><div><h3>Aguarde a aprovação</h3><p>Seu cadastro será analisado. Enquanto isso, o mercado aparece como aguardando aprovação e não recebe pedidos.</p></div></div>
+            <div class="step"><span class="step-number">3</span><div><h3>Comece a vender</h3><p>Aprovado, crie sacolões no painel e valide retiradas com o código do comprador.</p></div></div>
+          </div>
+          <p class="note">A aprovação é feita pela equipe PoupeFruti. Enquanto seu mercado não for aprovado, ele não aparece na lista de sacolões para compradores.</p>
+        </section>
+
+        <section id="cadastro-section">
+          <div class="form-card" id="form-card">
+            <h2 id="form-title">Cadastre seu mercado</h2>
+            <p class="helper" id="form-helper">Preencha os dados abaixo para solicitar a ativação do seu mercado.</p>
+            <form id="market-form">
+              <div class="field-row" id="responsable-fields">
+                <div class="field"><label for="responsible-name">Nome do responsável</label><input id="responsible-name" name="responsible_name" type="text" placeholder="Seu nome completo" required></div>
+                <div class="field"><label for="market-email">E-mail</label><input id="market-email" name="email" type="email" placeholder="voce@exemplo.com" required></div>
+                <div class="field full"><label for="market-password">Senha</label><input id="market-password" name="password" type="password" placeholder="Crie uma senha" minlength="8" required></div>
+              </div>
+              <div class="field-row">
+                <div class="field"><label for="market-name">Nome do mercado</label><input id="market-name" name="name" type="text" placeholder="Mercadinho da Esquina" required></div>
+                <div class="field"><label for="market-phone">Telefone</label><input id="market-phone" name="phone" type="tel" placeholder="(11) 9999-9999" required></div>
+              </div>
+              <div class="field"><label for="market-address">Endereço</label><input id="market-address" name="address" type="text" placeholder="Rua das Flores, 120" required></div>
+              <div class="field-row">
+                <div class="field"><label for="market-neighborhood">Bairro</label><input id="market-neighborhood" name="neighborhood" type="text" placeholder="Vila Mariana" required></div>
+                <div class="field"><label for="market-city">Cidade</label><input id="market-city" name="city" type="text" placeholder="São Paulo" required></div>
+                <div class="field"><label for="market-state">Estado</label><input id="market-state" name="state" type="text" placeholder="SP" maxlength="2" required></div>
+              </div>
+              <div class="field-row">
+                <div class="field"><label for="market-postal-code">CEP</label><input id="market-postal-code" name="postal_code" type="text" placeholder="04101-000" required></div>
+              </div>
+              <div class="field full"><label for="market-description">Descrição</label><textarea id="market-description" name="description" placeholder="Conte um pouco sobre o seu mercado e o que você vende."></textarea></div>
+              <button class="submit" type="submit" id="submit-button">Cadastrar mercado</button>
+              <p class="status" id="form-status" role="alert" aria-live="polite"></p>
+              <p class="success" id="form-success" role="status" aria-live="polite"></p>
+            </form>
+          </div>
+        </section>
+
+        <section id="status-section" class="market-status" hidden>
+          <h2>Seu mercado</h2>
+          <p id="status-message"></p>
+          <div id="status-actions"></div>
+        </section>
+      </div>
+    </main>
+    <footer>© 2026 PoupeFruti · Menos desperdício, mais comida boa para todo mundo.</footer>
+    <script>
+      const API_BASE = 'http://127.0.0.1:5000/api';
+      const tokenKey = 'poupefruti_token';
+      const cadastroSection = document.getElementById('cadastro-section');
+      const statusSection = document.getElementById('status-section');
+      const statusMessage = document.getElementById('status-message');
+      const statusActions = document.getElementById('status-actions');
+      const formCard = document.getElementById('form-card');
+      const formStatus = document.getElementById('form-status');
+      const formSuccess = document.getElementById('form-success');
+      const form = document.getElementById('market-form');
+      const submitButton = document.getElementById('submit-button');
+      const responsableFields = document.getElementById('responsable-fields');
+      const token = localStorage.getItem(tokenKey);
+
+      async function loadMyMarkets() {
+        if (!token) return;
+        try {
+          const response = await fetch(`${API_BASE}/market/me`, {
+            headers: { Authorization: `Bearer ${token}` }
+          });
+          if (response.status === 401) {
+            localStorage.removeItem(tokenKey);
+            return;
+          }
+          if (!response.ok) return;
+          const markets = await response.json();
+          if (!Array.isArray(markets)) return;
+          const market = markets[0];
+          if (!market) return;
+          cadastroSection.hidden = true;
+          statusSection.hidden = false;
+          if (market.is_verified && market.is_active) {
+            statusMessage.textContent = `Seu mercado "${market.name}" já está aprovado e ativo no PoupeFruti.`;
+            const link = document.createElement('a');
+            link.href = 'painel.html';
+            link.className = 'link-button';
+            link.textContent = 'Acessar o painel do mercado →';
+            statusActions.append(link);
+          } else {
+            statusMessage.textContent = `Seu mercado "${market.name}" está aguardando aprovação. Assim que for aprovado, você poderá criar sacolões e receber pedidos.`;
+            const pill = document.createElement('span');
+            pill.className = 'pill';
+            pill.textContent = 'Aguardando aprovação';
+            statusActions.append(pill);
+          }
+        } catch {
+          // Em caso de erro, exibe o formulário normalmente.
+        }
+      }
+
+      form.addEventListener('submit', async event => {
+        event.preventDefault();
+        formStatus.classList.remove('show');
+        formSuccess.classList.remove('show');
+        submitButton.disabled = true;
+        submitButton.textContent = 'Cadastrando…';
+
+        const data = Object.fromEntries(new FormData(form));
+        // Remove campos de responsável se já estiver logado.
+        if (token) {
+          delete data.responsible_name;
+          delete data.email;
+          delete data.password;
+        }
+
+        try {
+          const headers = { 'Content-Type': 'application/json' };
+          if (token) headers.Authorization = `Bearer ${token}`;
+          const response = await fetch(`${API_BASE}/market/register`, {
+            method: 'POST',
+            headers,
+            body: JSON.stringify(data),
+          });
+          const result = await response.json();
+          if (!response.ok) throw new Error(result.error || 'Não foi possível cadastrar o mercado.');
+          form.reset();
+          formCard.hidden = true;
+          formSuccess.textContent = 'Cadastro recebido! Seu mercado está aguardando aprovação. Você poderá vender assim que for aprovado.';
+          formSuccess.classList.add('show');
+        } catch (error) {
+          formStatus.textContent = error instanceof TypeError
+            ? 'Não foi possível conectar à API. Verifique se o servidor está ligado e tente novamente.'
+            : error.message;
+          formStatus.classList.add('show');
+        } finally {
+          submitButton.disabled = false;
+          submitButton.textContent = 'Cadastrar mercado';
+        }
+      });
+
+      // Se já estiver logado, verifica se tem mercado cadastrado antes de mostrar o formulário.
+      if (token) {
+        loadMyMarkets();
+      }
+    </script>
+  </body>
+</html>
