@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f5f8f0">
+  <title>Reserva confirmada — PoupeFruti</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" integrity="sha512-CNgIRecGo7nphbeZ04Sc13ka07paqdeTu0WR1IM4kNcpmBAUSHSQX0FslNhTDadL4O5SAGapGt4FodqL8My0mA==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+  <style>
+    :root{--green:#188b37;--deep:#10451f;--orange:#f57916;--ink:#17251a;--muted:#66716a;--line:#e5eae3;--soft:#f5f8f0;--shadow:0 10px 30px #17351b12}
+    *{box-sizing:border-box}body{margin:0;color:var(--ink);font-family:'DM Sans',sans-serif;background:var(--soft)}a{color:inherit;text-decoration:none}button{font:inherit}.wrap{width:min(1100px,calc(100% - 48px));margin:0 auto}
+    header{height:72px;background:#fff;border-bottom:1px solid #edf0eb}.nav{display:flex;align-items:center;justify-content:space-between;gap:20px;height:100%}.brand{display:flex;align-items:center;gap:9px;color:var(--deep);font:900 29px 'Nunito',sans-serif;letter-spacing:-1.6px;white-space:nowrap}.brand b{color:var(--orange)}.brand-mark{position:relative;display:inline-grid;place-items:center;width:33px;height:33px;color:var(--green);font-size:31px}.brand-mark:after{content:'◒';position:absolute;left:4px;top:3px;color:var(--orange);font-size:27px;transform:rotate(-35deg)}.nav-links{display:flex;align-items:center;gap:20px;font-size:14px;font-weight:700}.nav-links a{color:#1c5b2b}.nav-links .login{background:var(--green);color:white;border-radius:24px;padding:11px 20px}.nav-links .signup{color:var(--green)}.user-email{max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--deep);font-size:13px}.logout{border:1px solid #cdddca;border-radius:24px;background:#fff;color:#246134;padding:9px 15px;font-weight:700}.my-orders{color:var(--green);font-size:13px;font-weight:700;white-space:nowrap}
+    main{padding:38px 0 55px}.state{max-width:620px;margin:30px auto;padding:25px 20px;border:1px solid var(--line);border-radius:17px;background:white;text-align:center;color:#405447;line-height:1.6;box-shadow:var(--shadow)}.state[hidden],.confirmation[hidden]{display:none}.state h1{font:800 23px 'Nunito',sans-serif;color:var(--deep);margin:0 0 8px}.state p{font-size:14px;margin:0}.retry{margin-top:16px;border:0;border-radius:24px;padding:10px 20px;background:var(--green);color:white;font-weight:700}.state-link{display:inline-block;margin-top:14px;color:var(--green);font-weight:800}.confirmation{max-width:900px;margin:auto}.success-heading{text-align:center;margin:0 0 23px}.success-icon{display:grid;place-items:center;width:52px;height:52px;margin:0 auto 10px;border-radius:50%;background:#e5f3df;color:var(--green);font-size:27px;font-weight:800}.success-heading h1{font:900 32px 'Nunito',sans-serif;color:var(--deep);margin:0}.success-heading p{color:#637067;font-size:14px;margin:5px 0 0}.order-grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(300px,.9fr);gap:20px;align-items:start}.order-card,.code-card{background:white;border:1px solid var(--line);border-radius:19px;padding:24px;box-shadow:var(--shadow)}.order-card h2,.code-card h2{font:800 20px 'Nunito',sans-serif;color:var(--deep);margin:0 0 16px}.offer-title{font:800 18px 'Nunito',sans-serif;color:#1a552b;margin:0 0 13px}.facts{display:grid;gap:11px}.fact{display:flex;justify-content:space-between;gap:18px;padding-bottom:10px;border-bottom:1px solid #eef1ed;font-size:14px}.fact:last-child{border-bottom:0;padding-bottom:0}.fact span{color:#68736b}.fact strong{text-align:right;color:#344238}.fact .total{font:900 20px 'Nunito',sans-serif;color:var(--deep)}.market-box{margin-top:20px;padding:15px;border-radius:13px;background:#f4f8f1}.market-box strong{display:block;color:var(--deep);font:800 16px 'Nunito',sans-serif}.market-box p{margin:5px 0 0;color:#58645b;font-size:13px;line-height:1.55}.code-card{text-align:center}.code-card h2{margin-bottom:5px}.code-card .explanation{font-size:13px;line-height:1.5;color:#647067;margin:0 0 14px}.qr-box{width:240px;min-height:240px;margin:0 auto 15px;display:grid;place-items:center;padding:10px;border:1px solid #e9eee6;border-radius:14px;background:white}.qr-box img,.qr-box canvas{max-width:100%;height:auto}.qr-fallback{font-size:12px;color:#8a5740}.pickup-code{display:inline-block;padding:10px 14px;border-radius:9px;background:#f1f6ed;color:var(--deep);font:800 19px 'DM Sans',sans-serif;letter-spacing:2px;overflow-wrap:anywhere}.code-hint{font-size:12px;color:#68736b;margin:10px 0 0}.action-links{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:20px}.action-link{display:inline-block;border-radius:24px;padding:11px 17px;background:var(--green);color:white;font-size:13px;font-weight:800}.action-link.secondary{background:white;border:1px solid #cdddca;color:#276336}
+    @media(max-width:700px){.wrap{width:calc(100% - 30px)}header{height:62px}.brand{font-size:24px}.nav-links{gap:9px;font-size:12px}.user-email{max-width:75px;font-size:11px}.logout{padding:8px 10px;font-size:12px}.my-orders{font-size:11px}main{padding:26px 0 40px}.order-grid{grid-template-columns:1fr}.order-card,.code-card{padding:19px}.success-heading h1{font-size:28px}}
+    @media(max-width:430px){.wrap{width:calc(100% - 24px)}.nav-links{gap:7px}.nav-links .login{padding:9px 11px}.nav-links .signup{display:none}.user-email{max-width:65px}.brand{font-size:22px}.fact{font-size:13px}.fact strong{max-width:60%;overflow-wrap:anywhere}}
+  </style>
+</head>
+<body>
+  <header><div class="wrap nav"><a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true">◒</span><span>Poupe<b>Fruti</b></span></a><nav class="nav-links" id="account-actions"><a class="login" href="login.html">Entrar</a><a class="signup" href="cadastro.html">Cadastrar</a></nav></div></header>
+  <main class="wrap">
+    <section class="state" id="state" role="status" aria-live="polite"><h1>Carregando sua reserva…</h1><p>Estamos buscando os dados do pedido.</p></section>
+    <section class="confirmation" id="confirmation" hidden>
+      <div class="success-heading"><span class="success-icon" aria-hidden="true">✓</span><h1>Reserva confirmada</h1><p>Guarde o código e apresente-o no mercado durante a retirada.</p></div>
+      <div class="order-grid">
+        <section class="order-card"><h2>Resumo da reserva</h2><h3 class="offer-title" id="offer-title"></h3><div class="facts"><div class="fact"><span>Pedido</span><strong id="order-number"></strong></div><div class="fact"><span>Quantidade</span><strong id="order-quantity"></strong></div><div class="fact"><span>Preço por sacolão</span><strong id="order-unit-price"></strong></div><div class="fact"><span>Total</span><strong class="total" id="order-total"></strong></div><div class="fact"><span>Retirada</span><strong id="pickup-window"></strong></div></div><div class="market-box"><strong id="market-name"></strong><p id="market-address"></p></div></section>
+        <section class="code-card"><h2>Código para retirada</h2><p class="explanation">O mercado vai ler este QR Code para localizar sua reserva.</p><div class="qr-box" id="qr-code"><span class="qr-fallback">Preparando QR Code…</span></div><div class="pickup-code" id="pickup-code"></div><p class="code-hint">Se não conseguir escanear, informe este código ao mercado.</p></section>
+      </div>
+      <div class="action-links"><a class="action-link" href="pedidos.html">Ver meus pedidos</a><a class="action-link secondary" href="index.html">Voltar para a home</a></div>
+    </section>
+  </main>
+  <script>
+    const API_BASE = 'http://127.0.0.1:5000/api';
+    const tokenKey = 'poupefruti_token';
+    const orderId = new URLSearchParams(window.location.search).get('id');
+    const state = document.getElementById('state');
+    const confirmation = document.getElementById('confirmation');
+
+    function formatMoney(value) {
+      const amount = Number(value);
+      return Number.isFinite(amount) ? new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(amount) : 'Valor indisponível';
+    }
+
+    function formatDateTime(value) {
+      const date = value ? new Date(value) : null;
+      if (!date || Number.isNaN(date.getTime())) return 'Horário não informado';
+      return new Intl.DateTimeFormat('pt-BR', { timeZone: 'America/Sao_Paulo', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false }).format(date);
+    }
+
+    function renderSignedOut() {
+      document.getElementById('account-actions').innerHTML = '<a class="login" href="login.html">Entrar</a><a class="signup" href="cadastro.html">Cadastrar</a>';
+    }
+
+    function renderSignedIn(user) {
+      const actions = document.getElementById('account-actions');
+      actions.replaceChildren();
+      const myOrders = document.createElement('a');
+      myOrders.className = 'my-orders';
+      myOrders.href = 'pedidos.html';
+      myOrders.textContent = 'Meus pedidos';
+      const email = document.createElement('span');
+      email.className = 'user-email';
+      email.textContent = user.email;
+      email.title = user.email;
+      const logout = document.createElement('button');
+      logout.className = 'logout';
+      logout.type = 'button';
+      logout.textContent = 'Sair';
+      logout.addEventListener('click', () => {
+        localStorage.removeItem(tokenKey);
+        renderSignedOut();
+        showState('Entre para consultar esta reserva', 'Faça login com a conta que criou o pedido.', false, true);
+      });
+      actions.append(myOrders, email, logout);
+    }
+
+    function showState(title, message, retry = false, showLogin = false, showOrders = false) {
+      confirmation.hidden = true;
+      state.replaceChildren();
+      state.hidden = false;
+      const heading = document.createElement('h1');
+      heading.textContent = title;
+      const copy = document.createElement('p');
+      copy.textContent = message;
+      state.append(heading, copy);
+      if (retry) {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'retry';
+        button.textContent = 'Tentar de novo';
+        button.addEventListener('click', loadOrder);
+        state.append(button);
+      }
+      if (showLogin) {
+        const link = document.createElement('a');
+        link.className = 'state-link';
+        link.href = `login.html?next=${encodeURIComponent(`pedido.html?id=${orderId || ''}`)}`;
+        link.textContent = 'Entrar na minha conta';
+        state.append(link);
+      }
+      if (showOrders) {
+        const link = document.createElement('a');
+        link.className = 'state-link';
+        link.href = 'pedidos.html';
+        link.textContent = 'Abrir Meus pedidos';
+        state.append(link);
+      }
+    }
+
+    async function syncHeader(token) {
+      try {
+        const response = await fetch(`${API_BASE}/auth/me`, { headers: { Authorization: `Bearer ${token}` } });
+        if (response.status === 401) {
+          localStorage.removeItem(tokenKey);
+          renderSignedOut();
+          return null;
+        }
+        if (!response.ok) return null;
+        const result = await response.json();
+        if (result.user?.email) {
+          renderSignedIn(result.user);
+          return result.user;
+        }
+      } catch {
+        return null;
+      }
+      return null;
+    }
+
+    function renderOrder(order) {
+      if (order.status !== 'confirmed' || !order.paid_at || !order.pickup_code) {
+        showState('Código de retirada indisponível', 'O código só aparece depois que o pagamento estiver confirmado.', false, false, true);
+        return;
+      }
+      const offer = order.offer || {};
+      const market = order.market || {};
+      document.getElementById('offer-title').textContent = offer.title || 'Sacolão';
+      document.getElementById('order-number').textContent = `#${order.id}`;
+      document.getElementById('order-quantity').textContent = `${order.quantity} ${order.quantity === 1 ? 'sacolão' : 'sacolões'}`;
+      document.getElementById('order-unit-price').textContent = formatMoney(order.unit_price);
+      document.getElementById('order-total').textContent = formatMoney(order.total_amount);
+      document.getElementById('pickup-window').textContent = `${formatDateTime(offer.pickup_starts_at)} a ${formatDateTime(offer.pickup_ends_at)} (horário de São Paulo)`;
+      document.getElementById('market-name').textContent = market.name || 'Mercado';
+      document.getElementById('market-address').textContent = [market.address, market.neighborhood, [market.city, market.state].filter(Boolean).join(' - ')].filter(Boolean).join(', ') || 'Endereço não informado.';
+      document.getElementById('pickup-code').textContent = order.pickup_code || 'Código indisponível';
+
+      const qrBox = document.getElementById('qr-code');
+      qrBox.replaceChildren();
+      if (order.pickup_code && typeof QRCode !== 'undefined') {
+        new QRCode(qrBox, {
+          text: order.pickup_code,
+          width: 210,
+          height: 210,
+          colorDark: '#10451f',
+          colorLight: '#ffffff',
+          correctLevel: QRCode.CorrectLevel.M
+        });
+      } else {
+        const fallback = document.createElement('span');
+        fallback.className = 'qr-fallback';
+        fallback.textContent = 'O QR Code não carregou. Use o código de retirada abaixo.';
+        qrBox.append(fallback);
+      }
+      state.hidden = true;
+      confirmation.hidden = false;
+    }
+
+    async function loadOrder() {
+      const token = localStorage.getItem(tokenKey);
+      if (!token) {
+        renderSignedOut();
+        showState('Entre para consultar esta reserva', 'Use a conta que criou o pedido para ver os detalhes.', false, true);
+        return;
+      }
+      if (!orderId || !/^\d+$/.test(orderId) || Number(orderId) < 1) {
+        showState('Reserva não encontrada', 'Confira o link ou acesse Meus pedidos para localizar sua reserva.');
+        return;
+      }
+      showState('Carregando sua reserva…', 'Estamos buscando os dados do pedido.');
+      try {
+        const [response] = await Promise.all([
+          fetch(`${API_BASE}/orders/${encodeURIComponent(orderId)}`, { headers: { Authorization: `Bearer ${token}` } }),
+          syncHeader(token)
+        ]);
+        if (response.status === 401) {
+          localStorage.removeItem(tokenKey);
+          renderSignedOut();
+          showState('Entre para consultar esta reserva', 'Faça login com a conta que criou o pedido.', false, true);
+          return;
+        }
+        if (response.status === 404) {
+          showState('Reserva não encontrada', 'Não encontramos esse pedido para sua conta. Confira o link ou acesse Meus pedidos.');
+          return;
+        }
+        if (!response.ok) throw new Error('A API retornou um erro.');
+        const order = await response.json();
+        if (!order || !order.id || !order.offer || !order.market) throw new Error('Resposta incompleta da API.');
+        if (order.status === 'pending_payment') {
+          window.location.replace(`pagamento.html?id=${encodeURIComponent(order.id)}`);
+          return;
+        }
+        if (order.status === 'expired') {
+          showState('Reserva expirada', 'O prazo para concluir o pagamento terminou. O estoque foi liberado.', false, false, true);
+          return;
+        }
+        if (order.status === 'cancelled') {
+          showState('Reserva cancelada', 'Esta reserva foi cancelada e não tem código de retirada.', false, false, true);
+          return;
+        }
+        renderOrder(order);
+      } catch {
+        showState('Não foi possível carregar a reserva', 'Verifique se a API está ligada e tente novamente.', true);
+      }
+    }
+
+    loadOrder();
+  </script>
+</body>
+</html>

@@ -38,7 +38,7 @@
           <div class="field"><label for="password">Senha</label><div class="password-wrap"><input id="password" name="password" type="password" placeholder="Crie uma senha" autocomplete="new-password" minlength="8" aria-describedby="password-hint" required><button class="toggle" id="toggle-password" type="button" aria-label="Mostrar senha" aria-pressed="false">Mostrar</button></div><small class="hint" id="password-hint">Use pelo menos 8 caracteres.</small></div>
           <label class="accept"><input name="terms" type="checkbox" required><span>Li e aceito os <a class="text-link" href="#termos">Termos de Uso</a> e a <a class="text-link" href="#privacidade">Política de Privacidade</a>.</span></label>
           <button class="submit" type="submit">Criar conta</button>
-          <p class="status" id="form-status" role="status">Os dados foram validados. O cadastro ainda precisa ser conectado ao serviço de contas.</p>
+          <p class="status" id="form-status" role="alert" aria-live="polite"></p>
         </form>
         <p class="signin">Já tem uma conta? <a href="login.html">Entrar</a></p>
       </section>
@@ -51,11 +51,14 @@
     const email = document.getElementById('email');
     const terms = document.querySelector('[name="terms"]');
     const form = document.getElementById('signup-form');
+    const status = document.getElementById('form-status');
+    const submitButton = form.querySelector('.submit');
     const updateValidity = () => {
       email.setCustomValidity(email.validity.valueMissing ? 'Informe seu e-mail.' : email.validity.typeMismatch ? 'Digite um endereço de e-mail válido.' : '');
       password.setCustomValidity(password.validity.valueMissing ? 'Crie uma senha.' : password.validity.tooShort ? 'A senha precisa ter pelo menos 8 caracteres.' : '');
       terms.setCustomValidity(terms.validity.valueMissing ? 'É necessário aceitar os Termos de Uso e a Política de Privacidade para criar sua conta.' : '');
     };
+    updateValidity();
     [email, password, terms].forEach(field => field.addEventListener('input', updateValidity));
     terms.addEventListener('change', updateValidity);
     form.addEventListener('submit', updateValidity);
@@ -66,10 +69,33 @@
       toggle.setAttribute('aria-label', showing ? 'Ocultar senha' : 'Mostrar senha');
       toggle.setAttribute('aria-pressed', String(showing));
     });
-    form.addEventListener('submit', event => {
+    form.addEventListener('submit', async event => {
       event.preventDefault();
-      document.getElementById('form-status').classList.add('show');
+      status.classList.remove('show');
+      submitButton.disabled = true;
+      submitButton.textContent = 'Criando conta…';
+      try {
+        const response = await fetch('http://127.0.0.1:5000/api/auth/register', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email: email.value, password: password.value })
+        });
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.error || 'Não foi possível criar sua conta.');
+        if (!result.token || !result.user) throw new Error('O servidor retornou uma resposta inválida. Tente novamente.');
+        localStorage.setItem('poupefruti_token', result.token);
+        window.location.replace('index.html');
+      } catch (error) {
+        status.textContent = error instanceof TypeError
+          ? 'Não foi possível conectar à API. Verifique se o servidor está ligado e tente novamente.'
+          : error.message;
+        status.classList.add('show');
+      } finally {
+        submitButton.disabled = false;
+        submitButton.textContent = 'Criar conta';
+      }
     });
+    form.addEventListener('input', () => status.classList.remove('show'));
   </script>
 </body>
 </html>

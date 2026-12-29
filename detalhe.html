@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#ffffff">
+  <meta name="description" content="Veja os detalhes do sacolão e as informações para retirada no mercado.">
+  <title>Detalhe do sacolão — PoupeFruti</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root{--green:#188b37;--deep:#10451f;--orange:#f57916;--ink:#17251a;--muted:#66716a;--line:#e5eae3;--soft:#f5f8f0;--shadow:0 10px 30px #17351b12}
+    *{box-sizing:border-box}body{margin:0;color:var(--ink);font-family:'DM Sans',sans-serif;background:#fff}a{color:inherit;text-decoration:none}button,input{font:inherit}.wrap{width:min(1200px,calc(100% - 48px));margin:0 auto}
+    header{height:72px;display:flex;align-items:center;border-bottom:1px solid #edf0eb;background:#fff;position:sticky;top:0;z-index:5}.nav{display:flex;align-items:center;justify-content:space-between;gap:24px;height:100%}.brand{display:flex;align-items:center;gap:9px;color:var(--deep);font:900 29px 'Nunito',sans-serif;letter-spacing:-1.6px;white-space:nowrap}.brand b{color:var(--orange)}.brand-mark{width:33px;height:33px;position:relative;display:inline-grid;place-items:center;color:var(--green);font-size:31px}.brand-mark:after{content:'◒';position:absolute;color:var(--orange);transform:rotate(-35deg);font-size:27px;left:4px;top:3px}.links{display:flex;gap:32px;align-items:center;font-size:15px;font-weight:700}.nav-right{display:flex;gap:20px;align-items:center;font-weight:600}.location{display:flex;gap:9px;align-items:center}.pin{color:var(--green);font-size:20px}.login{display:flex;align-items:center;gap:9px;background:var(--green);color:white;border-radius:28px;padding:12px 23px;font-weight:700;box-shadow:0 4px 12px #188b3729}.account-actions{display:flex;align-items:center;gap:12px}.signup-link{color:var(--green);font-size:14px;font-weight:700;padding:10px 2px}.user-email{max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--deep);font-size:13px}.logout{border:1px solid #cdddca;border-radius:24px;background:#fff;color:#246134;padding:10px 16px;font-weight:700}
+    main{padding:25px 0 55px}.breadcrumb{display:flex;align-items:center;gap:9px;color:#6a756d;font-size:13px;margin-bottom:20px;flex-wrap:wrap}.breadcrumb a{color:#187b30;font-weight:700}.breadcrumb .current{color:#324238}.crumb-separator{color:#a5aea6}.screen-state{max-width:720px;margin:42px auto;padding:25px 20px;border:1px solid var(--line);border-radius:17px;background:#f7faf4;text-align:center;color:#405447;line-height:1.6}.screen-state[hidden],.detail-layout[hidden]{display:none}.state-title{font:800 22px 'Nunito',sans-serif;color:var(--deep);margin:0 0 7px}.state-copy{font-size:14px;margin:0}.retry-button{margin-top:16px;border:0;border-radius:24px;padding:10px 20px;background:var(--green);color:white;font-weight:700}.detail-layout{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(310px,.75fr);gap:28px;align-items:start}.detail-main{min-width:0}.offer-photo{height:390px;border-radius:21px;background:#edf4e8;overflow:hidden;position:relative;box-shadow:var(--shadow)}.offer-photo img{height:100%;width:100%;object-fit:cover}.photo-fallback{height:100%;display:grid;place-items:center;color:#637c65;font-size:14px}.weight-badge{position:absolute;top:15px;left:15px;border-radius:24px;background:#fff;padding:9px 14px;color:#24492b;font-size:13px;font-weight:700;box-shadow:0 4px 14px #12251018}.market-block{margin-top:22px;padding:19px 20px;border:1px solid var(--line);border-radius:17px;background:#fff}.market-heading{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0;color:var(--deep);font:800 21px 'Nunito',sans-serif}.verified{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:#e5f4e8;color:#168b37;font:700 13px 'DM Sans',sans-serif}.market-location,.market-address,.market-phone{font-size:14px;color:#566258;margin:7px 0 0;line-height:1.5}.market-address strong{color:#344238}.offer-copy{padding:23px 2px 0}.offer-title{font:900 clamp(27px,3vw,36px)/1.12 'Nunito',sans-serif;color:var(--deep);margin:0 0 9px}.offer-description{font-size:15px;color:#59655c;line-height:1.6;margin:0 0 16px}.pickup-window{display:inline-flex;align-items:center;gap:8px;padding:9px 13px;border-radius:22px;background:#eaf5e5;color:#176b2d;font-size:13px;font-weight:700}.contents-card{margin-top:22px;padding:21px 22px;border-radius:17px;background:#f2f8ed;border:1px solid #e4efdd}.contents-card h2{font:800 19px 'Nunito',sans-serif;color:var(--deep);margin:0 0 10px}.contents-summary{font-size:15px;line-height:1.6;color:#334b39;margin:0}.contents-note{font-size:12px;line-height:1.55;color:#607064;margin:13px 0 0;padding-top:12px;border-top:1px solid #dce9d5}.reserve-card{position:sticky;top:94px;padding:24px;border:1px solid var(--line);border-radius:20px;background:white;box-shadow:var(--shadow)}.reserve-card h2{font:800 22px 'Nunito',sans-serif;color:var(--deep);margin:0 0 17px}.availability{font-size:13px;color:#536257;margin:0 0 18px}.availability strong{color:#187b30}.price-label{display:block;color:#68736b;font-size:12px}.price-current{font:900 31px 'Nunito',sans-serif;color:#15552a}.price-old{font-size:14px;color:#7c847e;margin-left:8px}.discount{display:inline-block;margin-left:7px;padding:4px 8px;border-radius:12px;background:#e7f4e3;color:#177833;font-size:12px;font-weight:800}.quantity-label{display:block;margin:21px 0 7px;color:#344238;font-size:13px;font-weight:700}.quantity-input{width:100%;height:45px;border:1px solid #dce4da;border-radius:10px;padding:0 12px;outline:none}.quantity-input:focus{border-color:var(--green);box-shadow:0 0 0 3px #188b371a}.total-row{display:flex;justify-content:space-between;align-items:center;margin-top:18px;padding-top:15px;border-top:1px solid var(--line);font-weight:700;color:#3d4c40}.total{font:900 22px 'Nunito',sans-serif;color:var(--deep)}.reserve-action{margin-top:18px}.reserve-button{display:block;width:100%;border:0;border-radius:26px;padding:14px 18px;background:var(--green);color:white;font-weight:800;text-align:center;cursor:pointer;box-shadow:0 5px 14px #188b3727}.reserve-button:disabled{background:#aab6aa;box-shadow:none;cursor:not-allowed}.reserve-button.login-link{background:var(--orange)}.availability-note{font-size:12px;line-height:1.5;color:#68736b;margin:11px 0 0;text-align:center}.reserve-message{display:none;margin:13px 0 0;padding:12px;border-radius:11px;background:#edf6e8;color:#225c2d;font-size:13px;line-height:1.5}.reserve-message.show{display:block}.qr-note{margin-top:20px;padding:14px;border-radius:13px;background:#f7f9f5;display:flex;gap:11px;align-items:flex-start;color:#556158;font-size:12px;line-height:1.55}.qr-icon{flex:0 0 34px;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:#e5f1dc;color:var(--green);font-size:19px}
+    @media(max-width:900px){.links{gap:15px}.nav-right{gap:10px}.detail-layout{grid-template-columns:minmax(0,1.2fr) minmax(285px,.8fr);gap:18px}.offer-photo{height:330px}.reserve-card{padding:20px}}
+    @media(max-width:700px){.wrap{width:calc(100% - 30px)}header{height:62px}.brand{font-size:24px}.links{display:none}.location{display:none}.nav-right{gap:8px}.login{padding:10px 14px;font-size:13px}.account-actions{gap:7px}.signup-link{font-size:12px}.user-email{max-width:90px;font-size:11px}.logout{font-size:12px;padding:8px 10px}main{padding-top:19px}.breadcrumb{font-size:12px;margin-bottom:15px}.detail-layout{grid-template-columns:1fr;gap:18px}.offer-photo{height:clamp(230px,62vw,360px);border-radius:17px}.market-block{margin-top:15px;padding:16px}.market-heading{font-size:19px}.offer-copy{padding-top:20px}.offer-title{font-size:29px}.contents-card{padding:18px}.reserve-card{position:static;padding:21px}.reserve-card h2{font-size:21px}}
+    @media(max-width:390px){.wrap{width:calc(100% - 24px)}.brand{font-size:22px}.user-email{max-width:68px}.logout{padding:8px}.offer-photo{height:225px}.price-current{font-size:28px}}
+    .my-orders{color:var(--green);font-size:14px;font-weight:700;padding:10px 2px;white-space:nowrap}
+    @media(max-width:700px){.my-orders{font-size:11px}}
+    footer{background:#064b20;color:white;padding:13px 0;font-size:13px}.footer-inner{display:flex;justify-content:space-between;align-items:center;gap:15px}.footer-brand{font-size:22px;color:white}.footer-links{display:flex;gap:18px}
+    @media(max-width:700px){footer{text-align:center}.footer-inner{flex-wrap:wrap;justify-content:center}.footer-inner>span{width:100%}.footer-links{gap:12px;font-size:11px}}
+  </style>
+</head>
+<body>
+  <header><div class="wrap nav">
+    <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true">◒</span><span>Poupe<b>Fruti</b></span></a>
+    <nav class="links" aria-label="Navegação principal"><a href="index.html#inicio">Início</a><a href="index.html#sacoloes">Sacolões</a><a href="index.html#como-funciona">Como funciona</a><a href="index.html#parceiros">Para mercados</a></nav>
+    <div class="nav-right"><div class="location"><span class="pin">♦</span> São Paulo, SP <span>⌄</span></div><div class="account-actions" id="account-actions"><a class="login" href="login.html">♙ &nbsp;Entrar</a><a class="signup-link" href="cadastro.html">Cadastrar</a></div></div>
+  </div></header>
+  <main class="wrap">
+    <nav class="breadcrumb" aria-label="Caminho da página"><a href="index.html">Início</a><span class="crumb-separator">/</span><a href="index.html#sacoloes">Sacolões</a><span class="crumb-separator">/</span><span class="current" id="breadcrumb-title">Detalhe</span></nav>
+    <section class="screen-state" id="screen-state" role="status" aria-live="polite"><p class="state-title">Carregando sacolão…</p><p class="state-copy">Estamos buscando os detalhes da oferta.</p></section>
+    <section class="detail-layout" id="detail-layout" hidden>
+      <div class="detail-main">
+        <div class="offer-photo" id="offer-photo"></div>
+        <section class="market-block" aria-labelledby="market-name"><h2 class="market-heading" id="market-name"></h2><p class="market-location" id="market-location"></p><p class="market-address" id="market-address"></p><p class="market-phone" id="market-phone"></p></section>
+        <section class="offer-copy"><h1 class="offer-title" id="offer-title"></h1><p class="offer-description" id="offer-description"></p><div class="pickup-window" id="pickup-window"></div></section>
+        <section class="contents-card"><h2>O que vem no sacolão</h2><p class="contents-summary" id="contents-summary"></p><p class="contents-note">O conteúdo pode variar conforme o estoque do mercado. Os produtos ainda estão bons para consumo e foram selecionados para evitar desperdício.</p></section>
+      </div>
+      <aside class="reserve-card" aria-labelledby="reserve-heading">
+        <h2 id="reserve-heading">Seu sacolão</h2>
+        <p class="availability" id="availability"></p>
+        <div><span class="price-label">Preço por sacolão</span><strong class="price-current" id="price-current"></strong><del class="price-old" id="price-old" hidden></del><span class="discount" id="discount" hidden></span></div>
+        <label class="quantity-label" for="quantity">Quantidade</label><input class="quantity-input" id="quantity" type="number" min="1" step="1" value="1" inputmode="numeric">
+        <div class="total-row"><span>Total</span><strong class="total" id="total"></strong></div>
+        <div class="reserve-action" id="reserve-action"></div>
+        <p class="availability-note" id="availability-note"></p>
+        <div class="reserve-message" id="reserve-message" role="status" aria-live="polite"></div>
+        <div class="qr-note"><span class="qr-icon">▦</span><span>Depois da confirmação, a retirada no mercado será feita com um QR Code.</span></div>
+      </aside>
+    </section>
+  </main>
+  <footer><div class="wrap footer-inner"><a class="brand footer-brand" href="index.html"><span class="brand-mark" aria-hidden="true">◒</span><span>Poupe<b>Fruti</b></span></a><span>Menos desperdício, mais comida boa para todo mundo.</span><nav class="footer-links"><a href="index.html#como-funciona">Como funciona</a><a href="index.html#parceiros">Para mercados</a><a href="index.html#sacoloes">Sacolões</a></nav></div></footer>
+  <script>
+    const API_BASE = 'http://127.0.0.1:5000/api';
+    const tokenKey = 'poupefruti_token';
+    const params = new URLSearchParams(window.location.search);
+    const offerId = params.get('id');
+    const state = document.getElementById('screen-state');
+    const detailLayout = document.getElementById('detail-layout');
+    const quantityInput = document.getElementById('quantity');
+    const reserveAction = document.getElementById('reserve-action');
+    const reserveMessage = document.getElementById('reserve-message');
+    let currentOffer = null;
+    let currentPrice = 0;
+    let availableQuantity = 0;
+    let reservationAllowed = false;
+
+    function escapeHtml(value) {
+      return String(value ?? '').replace(/[&<>"']/g, character => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      })[character]);
+    }
+
+    function formatMoney(value) {
+      const amount = Number(value);
+      return Number.isFinite(amount)
+        ? new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(amount)
+        : 'Preço indisponível';
+    }
+
+    function formatWeight(value) {
+      const weight = Number(value);
+      return Number.isFinite(weight)
+        ? `${new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 2 }).format(weight)} kg aprox.`
+        : 'Peso não informado';
+    }
+
+    function parseDate(value) {
+      if (!value) return null;
+      const parsed = new Date(value);
+      return Number.isNaN(parsed.getTime()) ? null : parsed;
+    }
+
+    function formatDateTime(value) {
+      const date = parseDate(value);
+      if (!date) return 'Horário não informado';
+      return new Intl.DateTimeFormat('pt-BR', {
+        timeZone: 'America/Sao_Paulo', day: '2-digit', month: '2-digit',
+        hour: '2-digit', minute: '2-digit', hour12: false
+      }).format(date);
+    }
+
+    function validImageUrl(value) {
+      if (!value) return '';
+      try {
+        const url = new URL(value);
+        return ['http:', 'https:'].includes(url.protocol) ? url.href : '';
+      } catch {
+        return '';
+      }
+    }
+
+    function showState(title, message, canRetry = false, notFound = false) {
+      state.replaceChildren();
+      state.hidden = false;
+      const heading = document.createElement('p');
+      heading.className = 'state-title';
+      heading.textContent = title;
+      const copy = document.createElement('p');
+      copy.className = 'state-copy';
+      copy.textContent = message;
+      state.append(heading, copy);
+      if (canRetry) {
+        const retry = document.createElement('button');
+        retry.className = 'retry-button';
+        retry.type = 'button';
+        retry.textContent = 'Tentar de novo';
+        retry.addEventListener('click', loadOffer);
+        state.append(retry);
+      }
+      detailLayout.hidden = true;
+      if (notFound) document.getElementById('breadcrumb-title').textContent = 'Sacolão não encontrado';
+    }
+
+    function getAvailability(offer) {
+      const quantity = Number(offer.quantity_available);
+      if (offer.status !== 'active') {
+        if (offer.status === 'expired') return { allowed: false, message: 'A janela de retirada desta oferta já encerrou.' };
+        if (offer.status === 'sold_out') return { allowed: false, message: 'Este sacolão está esgotado.' };
+        return { allowed: false, message: 'Este sacolão não está disponível para reserva.' };
+      }
+      if (!Number.isInteger(quantity) || quantity <= 0) {
+        return { allowed: false, message: 'Este sacolão está esgotado.' };
+      }
+      const startsAt = parseDate(offer.pickup_starts_at);
+      const endsAt = parseDate(offer.pickup_ends_at);
+      if (!startsAt || !endsAt) {
+        return { allowed: false, message: 'O horário de retirada desta oferta não está disponível.' };
+      }
+      const now = Date.now();
+      if (now < startsAt.getTime()) return { allowed: false, message: 'A janela de retirada ainda não começou.' };
+      if (now > endsAt.getTime()) return { allowed: false, message: 'A janela de retirada já encerrou.' };
+      return { allowed: true, message: `Disponíveis para retirada agora: ${quantity}.` };
+    }
+
+    function updateTotal() {
+      let quantity = Number.parseInt(quantityInput.value, 10);
+      if (!Number.isInteger(quantity)) quantity = 1;
+      quantity = Math.max(1, Math.min(availableQuantity || 1, quantity));
+      quantityInput.value = quantity;
+      document.getElementById('total').textContent = formatMoney(currentPrice * quantity);
+    }
+
+    function renderReserveAction(user) {
+      reserveAction.replaceChildren();
+      const button = document.createElement(user ? 'button' : 'a');
+      button.className = `reserve-button${user ? '' : ' login-link'}`;
+      if (user) {
+        button.type = 'button';
+        button.textContent = reservationAllowed ? 'Reservar sacolão' : 'Reserva indisponível';
+        button.disabled = !reservationAllowed;
+        button.addEventListener('click', async () => {
+          const token = localStorage.getItem(tokenKey);
+          if (!token) {
+            renderSignedOut();
+            renderReserveAction(null);
+            return;
+          }
+          button.disabled = true;
+          button.textContent = 'Confirmando…';
+          reserveMessage.classList.remove('show');
+          try {
+            const response = await fetch(`${API_BASE}/orders`, {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+                Authorization: `Bearer ${token}`
+              },
+              body: JSON.stringify({
+                offer_id: currentOffer.id,
+                quantity: Number.parseInt(quantityInput.value, 10)
+              })
+            });
+            const result = await response.json();
+            if (!response.ok) {
+              if (response.status === 401) {
+                localStorage.removeItem(tokenKey);
+                renderSignedOut();
+                renderReserveAction(null);
+              }
+              throw new Error(result.error || 'Não foi possível confirmar a reserva.');
+            }
+            if (!result.id) throw new Error('A API não retornou a confirmação da reserva.');
+            window.location.assign(`pagamento.html?id=${encodeURIComponent(result.id)}`);
+          } catch (error) {
+            reserveMessage.textContent = error instanceof TypeError
+              ? 'Não foi possível conectar à API. Verifique se ela está ligada e tente novamente.'
+              : error.message;
+            reserveMessage.classList.add('show');
+            if (reservationAllowed && button.isConnected) {
+              button.disabled = false;
+              button.textContent = 'Reservar sacolão';
+            }
+          }
+        });
+      } else {
+        const returnToDetail = `detalhe.html?id=${encodeURIComponent(currentOffer?.id || '')}`;
+        button.href = `login.html?next=${encodeURIComponent(returnToDetail)}`;
+        button.textContent = 'Entrar para reservar';
+        if (!reservationAllowed) {
+          button.classList.remove('login-link');
+          button.classList.add('reserve-button');
+          button.href = '#';
+          button.setAttribute('aria-disabled', 'true');
+          button.addEventListener('click', event => event.preventDefault());
+          button.style.background = '#aab6aa';
+          button.style.cursor = 'not-allowed';
+        }
+      }
+      reserveAction.append(button);
+      document.getElementById('availability-note').textContent = reservationAllowed
+        ? (user ? 'A reserva ainda não será criada nesta etapa.' : 'Entre na sua conta para continuar.')
+        : 'A reserva está desabilitada enquanto esta oferta não puder ser retirada.';
+    }
+
+    function renderOffer(offer, user) {
+      currentOffer = offer;
+      currentPrice = Number(offer.price);
+      availableQuantity = Number(offer.quantity_available);
+      const market = offer.market || {};
+      const photo = document.getElementById('offer-photo');
+      photo.replaceChildren();
+      const imageUrl = validImageUrl(offer.image_url);
+      if (imageUrl) {
+        const image = document.createElement('img');
+        image.src = imageUrl;
+        image.alt = offer.title || 'Foto do sacolão';
+        image.addEventListener('error', () => {
+          photo.replaceChildren();
+          const fallback = document.createElement('div');
+          fallback.className = 'photo-fallback';
+          fallback.textContent = 'Foto não disponível';
+          photo.prepend(fallback);
+          photo.append(weightBadge);
+        }, { once: true });
+        photo.append(image);
+      } else {
+        const fallback = document.createElement('div');
+        fallback.className = 'photo-fallback';
+        fallback.textContent = 'Foto não disponível';
+        photo.append(fallback);
+      }
+      const weightBadge = document.createElement('span');
+      weightBadge.className = 'weight-badge';
+      weightBadge.textContent = formatWeight(offer.weight_kg);
+      photo.append(weightBadge);
+
+      const marketName = market.name || 'Mercado';
+      document.getElementById('market-name').replaceChildren(document.createTextNode(marketName));
+      if (market.is_verified) {
+        const verified = document.createElement('span');
+        verified.className = 'verified';
+        verified.textContent = '✓';
+        verified.title = 'Mercado verificado';
+        verified.setAttribute('aria-label', 'Mercado verificado');
+        document.getElementById('market-name').append(verified);
+      }
+      const area = [market.neighborhood, [market.city, market.state].filter(Boolean).join(' - ')].filter(Boolean).join(', ');
+      document.getElementById('market-location').textContent = area;
+      document.getElementById('market-address').textContent = market.address ? `Endereço para retirada: ${market.address}` : 'Endereço de retirada não informado.';
+      const phoneElement = document.getElementById('market-phone');
+      phoneElement.textContent = market.phone ? `Telefone: ${market.phone}` : '';
+      document.getElementById('offer-title').textContent = offer.title || 'Sacolão';
+      document.getElementById('breadcrumb-title').textContent = offer.title || 'Sacolão';
+      document.getElementById('offer-description').textContent = offer.description || '';
+      document.getElementById('offer-description').hidden = !offer.description;
+      document.getElementById('pickup-window').textContent = `◷ Retirada: ${formatDateTime(offer.pickup_starts_at)} a ${formatDateTime(offer.pickup_ends_at)} (horário de São Paulo)`;
+      document.getElementById('contents-summary').textContent = offer.contents_summary || 'O mercado não informou os itens aproximados deste sacolão.';
+      document.getElementById('price-current').textContent = formatMoney(offer.price);
+
+      const originalPrice = Number(offer.original_price);
+      const oldPrice = document.getElementById('price-old');
+      const discountElement = document.getElementById('discount');
+      if (Number.isFinite(originalPrice) && originalPrice > currentPrice && currentPrice >= 0) {
+        oldPrice.textContent = formatMoney(offer.original_price);
+        oldPrice.hidden = false;
+        discountElement.textContent = `-${Math.round((originalPrice - currentPrice) / originalPrice * 100)}%`;
+        discountElement.hidden = false;
+      } else {
+        oldPrice.hidden = true;
+        discountElement.hidden = true;
+      }
+
+      reservationAllowed = getAvailability(offer).allowed;
+      document.getElementById('availability').innerHTML = reservationAllowed
+        ? `<strong>${escapeHtml(getAvailability(offer).message)}</strong>`
+        : escapeHtml(getAvailability(offer).message);
+      quantityInput.max = Number.isInteger(availableQuantity) && availableQuantity > 0 ? availableQuantity : 1;
+      quantityInput.disabled = !reservationAllowed;
+      quantityInput.value = '1';
+      updateTotal();
+      renderReserveAction(user);
+      state.hidden = true;
+      detailLayout.hidden = false;
+    }
+
+    async function syncAuthHeader() {
+      const token = localStorage.getItem(tokenKey);
+      if (!token) return null;
+      try {
+        const response = await fetch(`${API_BASE}/auth/me`, {
+          headers: { Authorization: `Bearer ${token}` }
+        });
+        if (response.status === 401) {
+          localStorage.removeItem(tokenKey);
+          renderSignedOut();
+          return null;
+        }
+        if (!response.ok) return null;
+        const result = await response.json();
+        if (result.user?.email) {
+          renderSignedIn(result.user);
+          return result.user;
+        }
+      } catch {
+        return null;
+      }
+      return null;
+    }
+
+    function renderSignedIn(user) {
+      const actions = document.getElementById('account-actions');
+      actions.replaceChildren();
+      const myOrders = document.createElement('a');
+      myOrders.className = 'my-orders';
+      myOrders.href = 'pedidos.html';
+      myOrders.textContent = 'Meus pedidos';
+      const email = document.createElement('span');
+      email.className = 'user-email';
+      email.textContent = user.email;
+      email.title = user.email;
+      const logout = document.createElement('button');
+      logout.className = 'logout';
+      logout.type = 'button';
+      logout.textContent = 'Sair';
+      logout.addEventListener('click', () => {
+        localStorage.removeItem(tokenKey);
+        renderSignedOut();
+        if (currentOffer) renderReserveAction(null);
+      });
+      actions.append(myOrders, email, logout);
+    }
+
+    function renderSignedOut() {
+      document.getElementById('account-actions').innerHTML = '<a class="login" href="login.html">♙ &nbsp;Entrar</a><a class="signup-link" href="cadastro.html">Cadastrar</a>';
+    }
+
+    async function loadOffer() {
+      const userPromise = syncAuthHeader();
+      if (!offerId || !/^\d+$/.test(offerId) || Number(offerId) < 1) {
+        showState('Sacolão não encontrado', 'Confira o link ou volte à lista de sacolões.', false, true);
+        return;
+      }
+      showState('Carregando sacolão…', 'Estamos buscando os detalhes da oferta.');
+      try {
+        const [response, user] = await Promise.all([
+          fetch(`${API_BASE}/offers/${encodeURIComponent(offerId)}`),
+          userPromise
+        ]);
+        if (response.status === 404) {
+          showState('Sacolão não encontrado', 'Esta oferta não existe ou não está mais disponível.', false, true);
+          return;
+        }
+        if (!response.ok) throw new Error('Não foi possível carregar esta oferta.');
+        const offer = await response.json();
+        if (!offer || typeof offer !== 'object' || !offer.market) throw new Error('A resposta da API está incompleta.');
+        renderOffer(offer, user);
+      } catch {
+        showState('Não foi possível carregar este sacolão', 'Verifique se a API está ligada e tente novamente.', true);
+      }
+    }
+
+    quantityInput.addEventListener('input', updateTotal);
+    loadOffer();
+  </script>
+</body>
+</html>

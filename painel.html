@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f5f8f0">
+  <title>Painel do mercado — PoupeFruti</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root{--green:#188b37;--deep:#10451f;--orange:#f57916;--ink:#17251a;--muted:#66716a;--line:#e3e9e0;--soft:#f5f8f0;--shadow:0 8px 28px #14301912}
+    *{box-sizing:border-box}body{margin:0;background:var(--soft);color:var(--ink);font-family:'DM Sans',sans-serif}a{color:inherit;text-decoration:none}button,input,select,textarea{font:inherit}header{height:72px;background:white;border-bottom:1px solid var(--line)}.nav{height:100%;width:min(1440px,calc(100% - 48px));margin:auto;display:flex;align-items:center;justify-content:space-between;gap:18px}.brand{display:flex;align-items:center;gap:9px;color:var(--deep);font:900 29px 'Nunito',sans-serif;letter-spacing:-1.6px}.brand b{color:var(--orange)}.mark{position:relative;width:33px;height:33px;display:grid;place-items:center;color:var(--green);font-size:31px}.mark:after{content:'◒';position:absolute;left:4px;top:3px;color:var(--orange);font-size:27px;transform:rotate(-35deg)}.home-link{color:var(--green);font-size:14px;font-weight:800}
+    .shell{width:min(1440px,calc(100% - 48px));margin:26px auto 50px;display:grid;grid-template-columns:220px minmax(0,1fr);gap:25px;align-items:start}.sidebar,.card,.metric{background:white;border:1px solid var(--line);border-radius:17px;box-shadow:var(--shadow)}.sidebar{padding:18px 13px;position:sticky;top:18px}.sidebar h2{font:800 16px 'Nunito',sans-serif;color:var(--deep);margin:0 9px 13px}.sidebar a{display:block;padding:11px 10px;border-radius:10px;color:#405448;font-size:14px;font-weight:700}.sidebar a:hover,.sidebar a:first-of-type{background:#eaf5e5;color:#176b2d}.content{min-width:0}.heading{display:flex;justify-content:space-between;align-items:end;gap:16px;margin-bottom:17px}.eyebrow{display:inline-block;border-radius:20px;padding:6px 11px;background:#e5f1dc;color:#266b32;font-weight:800;font-size:12px}.heading h1{font:900 clamp(28px,3.3vw,40px)/1.1 'Nunito',sans-serif;color:var(--deep);margin:9px 0 4px}.heading p{margin:0;color:var(--muted);font-size:14px}.market-select{display:grid;gap:5px;min-width:210px;color:#405448;font-size:12px;font-weight:700}.market-select select,.field input,.field select,.field textarea{width:100%;border:1px solid #dce4da;border-radius:10px;background:white;color:var(--ink);padding:10px 12px;outline:none}.market-select select:focus,.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--green);box-shadow:0 0 0 3px #188b371a}.notice{padding:13px 16px;border:1px solid #e8d3ad;border-radius:12px;background:#fff7e9;color:#735020;font-size:14px;margin-bottom:16px}.notice[hidden]{display:none}.metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;margin-bottom:18px}.metric{padding:17px 18px}.metric span{display:block;color:#5c695f;font-size:13px;font-weight:700}.metric strong{display:block;font:900 30px 'Nunito',sans-serif;color:var(--deep);margin-top:5px}.card{padding:22px;margin-bottom:17px;scroll-margin-top:18px}.card h2{font:800 22px 'Nunito',sans-serif;color:var(--deep);margin:0 0 5px}.sub{color:var(--muted);font-size:13px;margin:0 0 18px;line-height:1.5}.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.field{display:grid;gap:6px;align-content:start;color:#34483a;font-size:13px;font-weight:700}.field.full{grid-column:1/-1}.field textarea{resize:vertical;min-height:70px}.primary{margin-top:16px;border:0;border-radius:24px;padding:12px 21px;background:var(--green);color:white;font-weight:800}.primary:disabled{background:#a9b7a9;cursor:not-allowed}.empty{padding:18px;border:1px dashed #d6e2d1;border-radius:12px;background:#f8faf6;color:var(--muted);font-size:14px}.pickup-form{display:flex;gap:12px;align-items:end}.pickup-form .field{flex:1}.pickup-form .primary{margin:0}.hint{font-size:12px;color:var(--muted);margin:10px 0 0}
+    @media(max-width:900px){.shell{grid-template-columns:1fr}.sidebar{position:static;display:flex;flex-wrap:wrap;gap:4px}.sidebar h2{width:100%;margin-bottom:3px}.heading{align-items:start;flex-direction:column}.market-select{width:100%}}
+    @media(max-width:600px){.nav,.shell{width:calc(100% - 28px)}.brand{font-size:23px}header{height:62px}.shell{margin-top:15px;gap:14px}.metrics,.form-grid{grid-template-columns:1fr}.field.full{grid-column:auto}.card{padding:17px}.pickup-form{align-items:stretch;flex-direction:column}}
+  </style>
+</head>
+<body>
+  <header><div class="nav"><a class="brand" href="index.html"><span class="mark" aria-hidden="true">◒</span><span>Poupe<b>Fruti</b></span></a><a class="home-link" href="index.html">← Voltar à home</a></div></header>
+  <main class="shell">
+    <nav class="sidebar" aria-label="Seções do painel"><h2>Painel do mercado</h2><a href="#resumo">Resumo</a><a href="#novo-sacolao">Novo sacolão</a><a href="#meus-sacoloes">Meus sacolões</a><a href="#pedidos">Pedidos</a><a href="#validar">Validar retirada</a></nav>
+    <div class="content">
+      <div class="heading"><div><span class="eyebrow">Área do mercado</span><h1>Painel do mercado</h1><p id="market-name">Gerencie seus sacolões e acompanhe as retiradas.</p></div><label class="market-select">Mercado<select id="market-select" disabled><option>Carregando mercados…</option></select></label></div>
+      <div class="notice" id="market-status" role="status">Carregando mercados…</div>
+      <section id="resumo" aria-label="Resumo do mercado" class="metrics">
+        <div class="metric"><span>Sacolões ativos</span><strong id="active-offers">—</strong></div>
+        <div class="metric"><span>Pagos aguardando retirada</span><strong id="paid-orders">—</strong></div>
+        <div class="metric"><span>Retirados hoje</span><strong id="picked-orders">—</strong></div>
+      </section>
+      <section class="card" id="novo-sacolao"><h2>Novo sacolão</h2><p class="sub">Preencha os dados da oferta e a janela de retirada em horário de São Paulo.</p>
+        <form id="offer-form"><div class="form-grid">
+          <label class="field">Título<input name="title" type="text" placeholder="Nome do sacolão" required></label>
+          <label class="field">Categoria<select name="category" required><option value="">Selecione</option><option value="fruits">Frutas</option><option value="vegetables">Legumes e verduras</option><option value="mixed">Misto</option></select></label>
+          <label class="field full">Descrição<textarea name="description" placeholder="Descreva o sacolão"></textarea></label>
+          <label class="field full">Resumo do conteúdo<textarea name="contents_summary" placeholder="Itens aproximados"></textarea></label>
+          <label class="field">Peso aproximado (kg)<input name="weight_kg" type="number" min="0.01" step="0.01"></label>
+          <label class="field">Quantidade total<input name="quantity_total" type="number" min="1" step="1" required></label>
+          <label class="field">Preço (R$)<input name="price" type="number" min="0.01" step="0.01" required></label>
+          <label class="field">Preço original (R$)<input name="original_price" type="number" min="0.01" step="0.01" required></label>
+          <label class="field">Início da retirada<input name="pickup_starts_at" type="datetime-local" required></label>
+          <label class="field">Fim da retirada<input name="pickup_ends_at" type="datetime-local" required></label>
+          <label class="field full">URL da imagem (opcional)<input name="image_url" type="url" placeholder="https://"></label>
+        </div><button class="primary" type="submit" disabled>Criar sacolão</button><p id="offer-feedback" class="hint" role="status"></p></form>
+      </section>
+      <section class="card" id="meus-sacoloes"><h2>Meus sacolões</h2><p class="sub">Ofertas e estoque do mercado selecionado.</p><div id="offer-list" class="empty" role="status">Selecione um mercado para carregar.</div></section>
+      <section class="card" id="pedidos"><h2>Pedidos</h2><p class="sub">Acompanhe os pedidos e as retiradas do mercado.</p><div id="order-list" class="empty" role="status">Selecione um mercado para carregar.</div></section>
+      <section class="card" id="validar"><h2>Validar retirada</h2><p class="sub">Informe o código apresentado pelo comprador para confirmar a retirada.</p><form class="pickup-form"><label class="field">Código de retirada<input type="text" placeholder="PF-…" autocomplete="off"></label><button class="primary" type="button" disabled>Confirmar retirada</button></form><p class="hint">A confirmação ficará disponível quando o mercado estiver conectado.</p></section>
+    </div>
+  </main>
+  <script>
+    const marketSelect = document.getElementById('market-select');
+    const marketName = document.getElementById('market-name');
+    const marketStatus = document.getElementById('market-status');
+    const tokenKey = 'poupefruti_token';
+
+    function goToLogin() {
+      localStorage.removeItem(tokenKey);
+      window.location.replace('login.html');
+    }
+
+    async function loadMarkets() {
+      const token = localStorage.getItem(tokenKey);
+      if (!token) {
+        goToLogin();
+        return;
+      }
+      try {
+        const response = await fetch('http://127.0.0.1:5000/api/market/me', {
+          headers: { Authorization: `Bearer ${token}` }
+        });
+        if (response.status === 401) {
+          goToLogin();
+          return;
+        }
+        if (!response.ok) throw new Error('Não foi possível carregar seus mercados agora.');
+        const markets = await response.json();
+        if (!Array.isArray(markets)) throw new Error('Resposta inválida da API.');
+        marketSelect.replaceChildren();
+        if (markets.length === 0) {
+          marketSelect.add(new Option('Nenhum mercado vinculado', ''));
+          marketStatus.textContent = 'Sua conta ainda não está vinculada a um mercado.';
+          return;
+        }
+        for (const market of markets) {
+          marketSelect.add(new Option(market.name, String(market.id)));
+        }
+        marketSelect.disabled = markets.length === 1;
+        const showMarket = () => {
+          const market = markets.find(item => String(item.id) === marketSelect.value);
+          if (market) marketName.textContent = market.name;
+        };
+        marketSelect.addEventListener('change', showMarket);
+        showMarket();
+        marketStatus.hidden = true;
+      } catch (error) {
+        marketSelect.replaceChildren(new Option('Mercados indisponíveis', ''));
+        marketStatus.

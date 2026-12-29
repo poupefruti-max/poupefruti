@@ -38,7 +38,7 @@
           <div class="field"><label for="password">Senha</label><div class="password-wrap"><input id="password" name="password" type="password" placeholder="Digite sua senha" autocomplete="current-password" required><button class="toggle" id="toggle-password" type="button" aria-label="Mostrar senha" aria-pressed="false">Mostrar</button></div></div>
           <a class="text-link forgot" href="#recuperar-senha">Esqueci minha senha</a>
           <button class="submit" type="submit">Entrar</button>
-          <p class="status" id="form-status" role="status">Os dados foram validados. A autenticação ainda precisa ser conectada ao serviço de contas.</p>
+          <p class="status" id="form-status" role="alert" aria-live="polite"></p>
         </form>
         <p class="signup">Ainda não tem uma conta? <a href="cadastro.html">Criar conta</a></p>
       </section>
@@ -51,10 +51,24 @@
     const form = document.getElementById('login-form');
     const toggle = document.getElementById('toggle-password');
     const status = document.getElementById('form-status');
+    const submitButton = form.querySelector('.submit');
+    function returnAfterLogin() {
+      const next = new URLSearchParams(window.location.search).get('next');
+      if (!next) return 'index.html';
+      try {
+        const destination = new URL(next, window.location.href);
+        const allowedPages = ['/index.html', '/detalhe.html', '/pagamento.html', '/pedido.html', '/pedidos.html'];
+        if (destination.origin !== window.location.origin || !allowedPages.includes(destination.pathname)) return 'index.html';
+        return `${destination.pathname}${destination.search}${destination.hash}`;
+      } catch {
+        return 'index.html';
+      }
+    }
     const updateValidity = () => {
       email.setCustomValidity(email.validity.valueMissing ? 'Informe seu e-mail.' : email.validity.typeMismatch ? 'Digite um endereço de e-mail válido.' : '');
       password.setCustomValidity(password.validity.valueMissing ? 'Informe sua senha.' : '');
     };
+    updateValidity();
     [email, password].forEach(field => field.addEventListener('input', updateValidity));
     form.addEventListener('submit', updateValidity);
     toggle.addEventListener('click', () => {
@@ -64,11 +78,33 @@
       toggle.setAttribute('aria-label', showing ? 'Ocultar senha' : 'Mostrar senha');
       toggle.setAttribute('aria-pressed', String(showing));
     });
-    form.addEventListener('submit', event => {
+    form.addEventListener('submit', async event => {
       event.preventDefault();
-      status.textContent = 'Os dados foram validados. A autenticação ainda precisa ser conectada ao serviço de contas.';
-      status.classList.add('show');
+      status.classList.remove('show');
+      submitButton.disabled = true;
+      submitButton.textContent = 'Entrando…';
+      try {
+        const response = await fetch('http://127.0.0.1:5000/api/auth/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email: email.value, password: password.value })
+        });
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.error || 'Não foi possível entrar.');
+        if (!result.token || !result.user) throw new Error('O servidor retornou uma resposta inválida. Tente novamente.');
+        localStorage.setItem('poupefruti_token', result.token);
+        window.location.replace(returnAfterLogin());
+      } catch (error) {
+        status.textContent = error instanceof TypeError
+          ? 'Não foi possível conectar à API. Verifique se o servidor está ligado e tente novamente.'
+          : error.message;
+        status.classList.add('show');
+      } finally {
+        submitButton.disabled = false;
+        submitButton.textContent = 'Entrar';
+      }
     });
+    form.addEventListener('input', () => status.classList.remove('show'));
     document.querySelector('.forgot').addEventListener('click', event => {
       event.preventDefault();
       status.textContent = 'A recuperação de senha ainda não está disponível.';
