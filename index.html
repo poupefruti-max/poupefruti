@@ -55,7 +55,7 @@ button:not(:disabled):hover{ filter: brightness(1.08); }
   </main>
   <footer><div class="wrap footer-inner"><a class="brand" href="#inicio"><span class="brand-mark">◒</span><span>Poupe<b>Fruti</b></span></a><span>Menos desperdício, mais comida boa para todo mundo.</span><nav class="footer-links"><a href="#como-funciona">Como funciona</a><a href="mercados.html">Para mercados</a><a href="#sacoloes">Sacolões</a><a href="#">Ajuda</a></nav></div></footer>
   <script>
-    const API_URL = 'http://127.0.0.1:5000/api/offers';
+    const API_URL = 'https://poupefruti2.onrender.com/api/offers';
     const cardsElement = document.getElementById('offer-cards');
     const stateElement = document.getElementById('offers-state');
     const categoryButtons = document.querySelectorAll('.chip[data-category]');
@@ -236,7 +236,7 @@ button:not(:disabled):hover{ filter: brightness(1.08); }
         return;
       }
       try {
-        const response = await fetch('http://127.0.0.1:5000/api/auth/me', {
+        const response = await fetch('https://poupefruti2.onrender.com/api/auth/me', {
           headers: { Authorization: `Bearer ${token}` }
         });
         if (currentSyncId !== headerSyncId || localStorage.getItem('poupefruti_token') !== token) return;

@@ -131,7 +131,7 @@
       const orderStatusClass = s => ({ pending_payment: 'badge-pending-payment', confirmed: 'badge-confirmed', picked_up: 'badge-picked-up', cancelled: 'badge-cancelled', expired: 'badge-expired' })[s] || 'badge-sold';
 
       async function marketRequest(path, options = {}) {
-        const response = await fetch('http://127.0.0.1:5000/api/market/' + path, {
+        const response = await fetch('https://poupefruti2.onrender.com/api/market/' + path, {
           ...options,
           headers: { ...options.headers, Authorization: 'Bearer ' + localStorage.getItem(tokenKey) }
         });
@@ -218,7 +218,7 @@
         const id = marketSelect.value;
         if (!id) return;
         try {
-          const response = await fetch(`http://127.0.0.1:5000/api/market/offers/${offer.id}/cancel`, {
+          const response = await fetch(`https://poupefruti2.onrender.com/api/market/offers/${offer.id}/cancel`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + localStorage.getItem(tokenKey) },
             body: JSON.stringify({ market_id: Number(id) })
@@ -239,7 +239,7 @@
         const id = marketSelect.value;
         if (!id) return;
         try {
-          const response = await fetch(`http://127.0.0.1:5000/api/market/offers/${offer.id}/reactivate`, {
+          const response = await fetch(`https://poupefruti2.onrender.com/api/market/offers/${offer.id}/reactivate`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + localStorage.getItem(tokenKey) },
             body: JSON.stringify({ market_id: Number(id) })
@@ -260,7 +260,7 @@
         const id = marketSelect.value;
         if (!id) return;
         try {
-          const response = await fetch(`http://127.0.0.1:5000/api/market/offers/${offer.id}`, {
+          const response = await fetch(`https://poupefruti2.onrender.com/api/market/offers/${offer.id}`, {
             method: 'DELETE',
             headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + localStorage.getItem(tokenKey) },
             body: JSON.stringify({ market_id: Number(id) })
@@ -469,7 +469,7 @@
         pickupFeedback.textContent = 'Validando retirada…';
         pickupFeedback.className = 'hint';
         try {
-          const response = await fetch('http://127.0.0.1:5000/api/market/orders/validate-pickup', {
+          const response = await fetch('https://poupefruti2.onrender.com/api/market/orders/validate-pickup', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + localStorage.getItem(tokenKey) },
             body: JSON.stringify({ market_id: Number(id), pickup_code: code })
@@ -501,7 +501,7 @@
         const token = localStorage.getItem(tokenKey);
         if (!token) { goToLogin(); return; }
         try {
-          const response = await fetch('http://127.0.0.1:5000/api/market/me', { headers: { Authorization: `Bearer ${token}` } });
+          const response = await fetch('https://127.0.0.1:5000/api/market/me', { headers: { Authorization: `Bearer ${token}` } });
           if (response.status === 401) { goToLogin(); return; }
           if (!response.ok) throw new Error('Não foi possível carregar seus mercados agora.');
           const markets = await response.json();

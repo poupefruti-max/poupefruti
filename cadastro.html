@@ -79,7 +79,7 @@ button:disabled,[aria-disabled="true"],[disabled]{ cursor: not-allowed; }
       submitButton.disabled = true;
       submitButton.textContent = 'Criando conta…';
       try {
-        const response = await fetch('http://127.0.0.1:5000/api/auth/register', {
+        const response = await fetch('https://poupefruti2.onrender.comapi/auth/register', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ email: email.value, password: password.value })
