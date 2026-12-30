@@ -52,30 +52,30 @@
     sidebar.append(contaContainer);
 
     function renderAccount(loggedIn) {
-      const container = document.getElementById('pf-account-links');
-      if (!container) return;
       // Mantém apenas o título; remove links/botão antigos.
-      Array.from(container.children).forEach(child => {
-        if (child.className !== 'pf-sidebar-title') container.removeChild(child);
+      Array.from(contaContainer.children).forEach(child => {
+        if (child.className !== 'pf-sidebar-title') contaContainer.removeChild(child);
       });
       if (loggedIn) {
         const btn = document.createElement('button');
         btn.type = 'button';
-        btn.className = 'pf-sidebar-logout';
+        btn.className = 'pf-sidebar-account-btn pf-sidebar-logout';
         btn.textContent = 'Desconectar';
         btn.addEventListener('click', handleLogout);
-        container.append(btn);
+        contaContainer.append(btn);
       } else {
         const loginLink = document.createElement('a');
+        loginLink.className = 'pf-sidebar-account-btn';
         loginLink.textContent = 'Entrar';
         loginLink.href = 'login.html';
         if (current === 'login.html') loginLink.setAttribute('aria-current', 'page');
-        container.append(loginLink);
+        contaContainer.append(loginLink);
         const cadastroLink = document.createElement('a');
+        cadastroLink.className = 'pf-sidebar-account-btn';
         cadastroLink.textContent = 'Cadastrar';
         cadastroLink.href = 'cadastro.html';
         if (current === 'cadastro.html') cadastroLink.setAttribute('aria-current', 'page');
-        container.append(cadastroLink);
+        contaContainer.append(cadastroLink);
       }
     }
 
@@ -171,11 +171,13 @@
       if (event.matches) setOpen(false, false);
     });
 
+    // Insere a sidebar no DOM antes das consultas para que o estado da conta
+    // (Entrar/Cadastrar ou Desconectar) seja renderizado imediatamente.
+    document.body.prepend(toggle, sidebar, backdrop);
+
     // Verifica o estado da sessão e, em seguida, a liberação do painel.
     await checkAuthState();
     await checkPanelAccess();
-
-    document.body.prepend(toggle, sidebar, backdrop);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mountNavigation);
   else mountNavigation();
