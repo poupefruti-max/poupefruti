@@ -7,6 +7,9 @@ body.pf-navigation-layout { padding-left: 220px; }
 .pf-sidebar a:not(.pf-sidebar-brand) { display: block; padding: 11px 12px; margin: 3px 0; border-radius: 10px; color: #34483a; font-size: 14px; font-weight: 700; text-decoration: none; }
 .pf-sidebar a:hover, .pf-sidebar a[aria-current='page'] { background: #eaf5e5; color: #176b2d; }
 .pf-sidebar a:focus-visible, .pf-menu-toggle:focus-visible, .pf-menu-close:focus-visible { outline: 3px solid #f57916; outline-offset: 2px; }
+.pf-sidebar-logout { display: block; width: 100%; padding: 11px 12px; margin: 3px 0; border-radius: 10px; border: 0; background: transparent; color: #f57916; font: inherit; font-size: 14px; font-weight: 700; text-align: left; text-decoration: none; cursor: pointer; }
+.pf-sidebar-logout:hover { background: #fff4e6; color: #e8690a; }
+.pf-sidebar-logout:focus-visible { outline: 3px solid #f57916; outline-offset: 2px; }
 .pf-menu-toggle, .pf-menu-close, .pf-menu-backdrop { display: none; }
 .pf-navigation-layout .shell { grid-template-columns: minmax(0, 1fr); }
 .pf-sidebar .sidebar { position: static; border: 0; box-shadow: none; padding: 0; background: transparent; display: block; }

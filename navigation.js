@@ -1,5 +1,9 @@
 (() => {
-  function mountNavigation() {
+  const TOKEN_KEY = 'poupefruti_token';
+  // Páginas restritas: ao desconectar, redirecionam para login.html.
+  const RESTRICTED_PAGES = ['painel.html', 'pedidos.html', 'pedido.html', 'pagamento.html'];
+
+  async function mountNavigation() {
     const current = location.pathname.split('/').pop() || 'index.html';
     document.body.classList.add('pf-navigation-layout');
     const sidebar = document.createElement('nav');
@@ -38,9 +42,99 @@
     panelLink.href = 'painel.html';
     panelLink.style.display = 'none';
     sidebar.append(panelLink);
-    group('Conta', [['Entrar', 'login.html'], ['Cadastrar', 'cadastro.html']]);
-    const panelSections = current === 'painel.html' && document.querySelector('.shell > .sidebar');
-    if (panelSections) sidebar.append(panelSections);
+    // Conta: renderizado dinamicamente conforme o estado da sessão.
+    const contaContainer = document.createElement('div');
+    contaContainer.id = 'pf-account-links';
+    const contaTitle = document.createElement('p');
+    contaTitle.className = 'pf-sidebar-title';
+    contaTitle.textContent = 'Conta';
+    contaContainer.append(contaTitle);
+    sidebar.append(contaContainer);
+
+    function renderAccount(loggedIn) {
+      const container = document.getElementById('pf-account-links');
+      if (!container) return;
+      // Mantém apenas o título; remove links/botão antigos.
+      Array.from(container.children).forEach(child => {
+        if (child.className !== 'pf-sidebar-title') container.removeChild(child);
+      });
+      if (loggedIn) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'pf-sidebar-logout';
+        btn.textContent = 'Desconectar';
+        btn.addEventListener('click', handleLogout);
+        container.append(btn);
+      } else {
+        const loginLink = document.createElement('a');
+        loginLink.textContent = 'Entrar';
+        loginLink.href = 'login.html';
+        if (current === 'login.html') loginLink.setAttribute('aria-current', 'page');
+        container.append(loginLink);
+        const cadastroLink = document.createElement('a');
+        cadastroLink.textContent = 'Cadastrar';
+        cadastroLink.href = 'cadastro.html';
+        if (current === 'cadastro.html') cadastroLink.setAttribute('aria-current', 'page');
+        container.append(cadastroLink);
+      }
+    }
+
+    function handleLogout() {
+      localStorage.removeItem(TOKEN_KEY);
+      renderAccount(false);
+      panelLink.style.display = 'none';
+      if (RESTRICTED_PAGES.includes(current)) {
+        window.location.replace('login.html');
+      }
+    }
+
+    async function checkAuthState() {
+      const token = localStorage.getItem(TOKEN_KEY);
+      if (!token) {
+        renderAccount(false);
+        return;
+      }
+      // Otimista: mostra logado enquanto confirma com a API.
+      renderAccount(true);
+      try {
+        const response = await fetch('https://poupefruti2.onrender.com/api/auth/me', {
+          headers: { Authorization: `Bearer ${token}` }
+        });
+        if (response.status === 401) {
+          localStorage.removeItem(TOKEN_KEY);
+          renderAccount(false);
+          panelLink.style.display = 'none';
+          return;
+        }
+        if (!response.ok) {
+          // Erro de servidor: mantém o estado otimista (logado).
+          return;
+        }
+        // Token válido: permanece logado.
+      } catch {
+        // Falha de rede: mantém o estado atual sem deslogar.
+      }
+    }
+
+    async function checkPanelAccess() {
+      try {
+        const token = localStorage.getItem('poupefruti_token');
+        if (!token) return;
+        const response = await fetch('https://poupefruti2.onrender.com/api/market/me', {
+          headers: { Authorization: `Bearer ${token}` }
+        });
+        if (!response.ok) return;
+        const markets = await response.json();
+        const allowed = Array.isArray(markets) &&
+          markets.some(market => market.is_verified === true && market.is_active === true);
+        if (allowed) {
+          panelLink.style.display = '';
+          if (current === 'painel.html') panelLink.setAttribute('aria-current', 'page');
+        }
+      } catch {
+        // API indisponível: mantém o link oculto.
+      }
+    }
 
     const toggle = document.createElement('button');
     toggle.type = 'button';
@@ -76,30 +170,10 @@
     matchMedia('(min-width: 1051px)').addEventListener('change', event => {
       if (event.matches) setOpen(false, false);
     });
-    // Consulta a API uma vez por página: mostra o link do painel apenas para
-    // quem tem pelo menos um mercado aprovado (is_verified) e ativo (is_active).
-    // Sem token, resposta inválida, erro de rede ou nenhum mercado aprovado,
-    // o link permanece oculto.
-    async function checkPanelAccess() {
-      try {
-        const token = localStorage.getItem('poupefruti_token');
-        if (!token) return;
-        const response = await fetch('https://poupefruti2.onrender.com/api/market/me', {
-          headers: { Authorization: 'Bearer ' + token }
-        });
-        if (!response.ok) return;
-        const markets = await response.json();
-        const allowed = Array.isArray(markets) &&
-          markets.some(market => market.is_verified === true && market.is_active === true);
-        if (allowed) {
-          panelLink.style.display = '';
-          if (current === 'painel.html') panelLink.setAttribute('aria-current', 'page');
-        }
-      } catch {
-        // API indisponível: mantém o link oculto.
-      }
-    }
-    checkPanelAccess();
+
+    // Verifica o estado da sessão e, em seguida, a liberação do painel.
+    await checkAuthState();
+    await checkPanelAccess();
 
     document.body.prepend(toggle, sidebar, backdrop);
   }
