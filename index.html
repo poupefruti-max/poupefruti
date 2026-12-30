@@ -27,6 +27,7 @@ button:not(:disabled):hover{ filter: brightness(1.08); }
     .my-orders{color:var(--green);font-size:14px;font-weight:700;padding:10px 2px;white-space:nowrap}
     @media(max-width:760px){.my-orders{font-size:11px}}
   </style>
+  <script src="session.js"></script>
 </head>
 <body>
   <header><div class="wrap nav">
@@ -226,13 +227,19 @@ button:not(:disabled):hover{ filter: brightness(1.08); }
       accountActions.innerHTML = '<a class="login" href="login.html">♙ &nbsp;Entrar</a><a class="signup-link" href="cadastro.html">Cadastrar</a>';
     }
 
+    let headerSyncId = 0;
     async function syncAuthHeader() {
+      const currentSyncId = ++headerSyncId;
       const token = localStorage.getItem('poupefruti_token');
-      if (!token) return;
+      if (!token) {
+        renderSignedOut();
+        return;
+      }
       try {
         const response = await fetch('http://127.0.0.1:5000/api/auth/me', {
           headers: { Authorization: `Bearer ${token}` }
         });
+        if (currentSyncId !== headerSyncId || localStorage.getItem('poupefruti_token') !== token) return;
         if (response.status === 401) {
           localStorage.removeItem('poupefruti_token');
           renderSignedOut();
@@ -240,11 +247,19 @@ button:not(:disabled):hover{ filter: brightness(1.08); }
         }
         if (!response.ok) return;
         const result = await response.json();
+        if (currentSyncId !== headerSyncId || localStorage.getItem('poupefruti_token') !== token) return;
         if (result.user?.email) renderSignedIn(result.user);
       } catch {
-        // Mantém o estado deslogado até ser possível validar a sessão na API.
+        // Falha de rede/servidor não desloga: mantém o token e o estado atual do cabeçalho.
       }
     }
+
+    window.addEventListener('pageshow', event => {
+      if (event.persisted) syncAuthHeader();
+    });
+    window.addEventListener('storage', event => {
+      if (event.key === 'poupefruti_token' || event.key === null) syncAuthHeader();
+    });
 
     syncAuthHeader();
     loadOffers();

@@ -22,6 +22,7 @@ button:disabled,[aria-disabled="true"],[disabled]{ cursor: not-allowed; }
     @media(max-width:760px){header{height:64px}.nav{padding:0 18px}.brand{font-size:24px}.back{font-size:13px}main{padding:30px 16px}.layout{grid-template-columns:1fr;gap:24px;max-width:480px}.intro{padding:0}.intro h1{font-size:39px;margin:13px 0 9px}.intro p{font-size:14px}.perks{display:none}.form-card{padding:27px 23px}.form-card h2{font-size:24px}}
     @media(max-width:380px){.nav{padding:0 13px}.brand{font-size:22px}.back{font-size:12px}.form-card{padding:23px 18px}.intro h1{font-size:35px}}
   </style>
+  <script src="session.js"></script>
 </head>
 <body>
   <header><nav class="nav" aria-label="Navegação principal"><a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true">◒</span><span>Poupe<b>Fruti</b></span></a><a class="back" href="index.html">← Voltar ao início</a></nav></header>
@@ -60,6 +61,13 @@ button:disabled,[aria-disabled="true"],[disabled]{ cursor: not-allowed; }
       if (!next) return 'index.html';
       try {
         const destination = new URL(next, window.location.href);
+        if (window.location.protocol === 'file:') {
+          const allowedFiles = ['index.html', 'detalhe.html', 'pagamento.html', 'pedido.html', 'pedidos.html'];
+          const baseDir = window.location.pathname.slice(0, window.location.pathname.lastIndexOf('/') + 1);
+          const pageName = destination.pathname.startsWith(baseDir) ? destination.pathname.slice(baseDir.length) : '';
+          if (destination.protocol !== 'file:' || !allowedFiles.includes(pageName)) return 'index.html';
+          return `${pageName}${destination.search}${destination.hash}`;
+        }
         const allowedPages = ['/index.html', '/detalhe.html', '/pagamento.html', '/pedido.html', '/pedidos.html'];
         if (destination.origin !== window.location.origin || !allowedPages.includes(destination.pathname)) return 'index.html';
         return `${destination.pathname}${destination.search}${destination.hash}`;
@@ -96,7 +104,7 @@ button:disabled,[aria-disabled="true"],[disabled]{ cursor: not-allowed; }
         if (!response.ok) throw new Error(result.error || 'Não foi possível entrar.');
         if (!result.token || !result.user) throw new Error('O servidor retornou uma resposta inválida. Tente novamente.');
         localStorage.setItem('poupefruti_token', result.token);
-        window.location.replace(returnAfterLogin());
+        window.location.replace(window.PFSession ? PFSession.withToken(returnAfterLogin()) : returnAfterLogin());
       } catch (error) {
         status.textContent = error instanceof TypeError
           ? 'Não foi possível conectar à API. Verifique se o servidor está ligado e tente novamente.'
