@@ -1,270 +1,565 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#f5f8f0">
-  <title>Painel do mercado — PoupeFruti</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
-  <style>
-    :root{--green:#188b37;--deep:#10451f;--orange:#f57916;--ink:#17251a;--muted:#66716a;--line:#e3e9e0;--soft:#f5f8f0;--shadow:0 8px 28px #14301912}
-    *{box-sizing:border-box}body{margin:0;background:var(--soft);color:var(--ink);font-family:'DM Sans',sans-serif}a{color:inherit;text-decoration:none}button,input,select,textarea{font:inherit}header{height:72px;background:white;border-bottom:1px solid var(--line)}.nav{height:100%;width:min(1440px,calc(100% - 48px));margin:auto;display:flex;align-items:center;justify-content:space-between;gap:18px}.brand{display:flex;align-items:center;gap:9px;color:var(--deep);font:900 29px 'Nunito',sans-serif;letter-spacing:-1.6px}.brand b{color:var(--orange)}.mark{position:relative;width:33px;height:33px;display:grid;place-items:center;color:var(--green);font-size:31px}.mark:after{content:'◒';position:absolute;left:4px;top:3px;color:var(--orange);font-size:27px;transform:rotate(-35deg)}.home-link{color:var(--green);font-size:14px;font-weight:800}
-    .shell{width:min(1440px,calc(100% - 48px));margin:26px auto 50px;display:grid;grid-template-columns:220px minmax(0,1fr);gap:25px;align-items:start}.sidebar,.card,.metric{background:white;border:1px solid var(--line);border-radius:17px;box-shadow:var(--shadow)}.sidebar{padding:18px 13px;position:sticky;top:18px}.sidebar h2{font:800 16px 'Nunito',sans-serif;color:var(--deep);margin:0 9px 13px}.sidebar a{display:block;padding:11px 10px;border-radius:10px;color:#405448;font-size:14px;font-weight:700}.sidebar a:hover,.sidebar a:first-of-type{background:#eaf5e5;color:#176b2d}.content{min-width:0}.heading{display:flex;justify-content:space-between;align-items:end;gap:16px;margin-bottom:17px}.eyebrow{display:inline-block;border-radius:20px;padding:6px 11px;background:#e5f1dc;color:#266b32;font-weight:800;font-size:12px}.heading h1{font:900 clamp(28px,3.3vw,40px)/1.1 'Nunito',sans-serif;color:var(--deep);margin:9px 0 4px}.heading p{margin:0;color:var(--muted);font-size:14px}.market-select{display:grid;gap:5px;min-width:210px;color:#405448;font-size:12px;font-weight:700}.market-select select,.field input,.field select,.field textarea{width:100%;border:1px solid #dce4da;border-radius:10px;background:white;color:var(--ink);padding:10px 12px;outline:none}.market-select select:focus,.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--green);box-shadow:0 0 0 3px #188b371a}.notice{padding:13px 16px;border:1px solid #e8d3ad;border-radius:12px;background:#fff7e9;color:#735020;font-size:14px;margin-bottom:16px}.notice[hidden]{display:none}.metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;margin-bottom:18px}.metric{padding:17px 18px}.metric span{display:block;color:#5c695f;font-size:13px;font-weight:700}.metric strong{display:block;font:900 30px 'Nunito',sans-serif;color:var(--deep);margin-top:5px}.card{padding:22px;margin-bottom:17px;scroll-margin-top:18px}.card h2{font:800 22px 'Nunito',sans-serif;color:var(--deep);margin:0 0 5px}.sub{color:var(--muted);font-size:13px;margin:0 0 18px;line-height:1.5}.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.field{display:grid;gap:6px;align-content:start;color:#34483a;font-size:13px;font-weight:700}.field.full{grid-column:1/-1}.field textarea{resize:vertical;min-height:70px}.primary{margin-top:16px;border:0;border-radius:24px;padding:12px 21px;background:var(--green);color:white;font-weight:800}.primary:disabled{background:#a9b7a9;cursor:not-allowed}.empty{padding:18px;border:1px dashed #d6e2d1;border-radius:12px;background:#f8faf6;color:var(--muted);font-size:14px}.pickup-form{display:flex;gap:12px;align-items:end}.pickup-form .field{flex:1}.pickup-form .primary{margin:0}.hint{font-size:12px;color:var(--muted);margin:10px 0 0}.hint--error{color:#b3261e;font-weight:800}.hint--ok{color:#176b2d;font-weight:800}
-button:not(:disabled),[role="button"]:not([aria-disabled="true"]),a[href],.chip,.home-link,.market-select select,.primary,.login-link,.action-link,.state-link,.text-link,.back,.toggle,.logout,.signup-link,.my-orders,.see-all,.sort,.retry-button{ cursor: pointer; }
-button:disabled,[aria-disabled="true"],[disabled]{ cursor: not-allowed; }
-.primary:not(:disabled):hover{ filter: brightness(1.08); }
-    @media(max-width:900px){.shell{grid-template-columns:1fr}.sidebar{position:static;display:flex;flex-wrap:wrap;gap:4px}.sidebar h2{width:100%;margin-bottom:3px}.heading{align-items:start;flex-direction:column}.market-select{width:100%}}
-    @media(max-width:600px){.nav,.shell{width:calc(100% - 28px)}.brand{font-size:23px}header{height:62px}.shell{margin-top:15px;gap:14px}.metrics,.form-grid{grid-template-columns:1fr}.field.full{grid-column:auto}.card{padding:17px}.pickup-form{align-items:stretch;flex-direction:column}}
-  </style>
-</head>
-<body>
-  <header><div class="nav"><a class="brand" href="index.html"><span class="mark" aria-hidden="true">◒</span><span>Poupe<b>Fruti</b></span></a><a class="home-link" href="index.html">← Voltar à home</a></div></header>
-  <main class="shell">
-    <nav class="sidebar" aria-label="Seções do painel"><h2>Painel do mercado</h2><a href="#resumo">Resumo</a><a href="#novo-sacolao">Novo sacolão</a><a href="#meus-sacoloes">Meus sacolões</a><a href="#pedidos">Pedidos</a><a href="#validar">Validar retirada</a></nav>
-    <div class="content">
-      <div class="heading"><div><span class="eyebrow">Área do mercado</span><h1>Painel do mercado</h1><p id="market-name">Gerencie seus sacolões e acompanhe as retiradas.</p></div><label class="market-select">Mercado<select id="market-select" disabled><option>Carregando mercados…</option></select></label></div>
-      <div class="notice" id="market-status" role="status">Carregando mercados…</div>
-      <div class="notice" id="approval-notice" role="status" hidden>Seu mercado está aguardando aprovação. Enquanto não for aprovado, não é possível criar sacolões.</div>
-      <section id="resumo" aria-label="Resumo do mercado" class="metrics">
-        <div class="metric"><span>Sacolões ativos</span><strong id="active-offers">—</strong></div>
-        <div class="metric"><span>Pagos aguardando retirada</span><strong id="paid-orders">—</strong></div>
-        <div class="metric"><span>Retirados hoje</span><strong id="picked-orders">—</strong></div>
-      </section>
-      <section class="card" id="novo-sacolao"><h2>Novo sacolão</h2><p class="sub">Preencha os dados da oferta e a janela de retirada em horário de São Paulo.</p>
-        <form id="offer-form"><div class="form-grid">
-          <label class="field">Título<input name="title" type="text" placeholder="Nome do sacolão" required></label>
-          <label class="field">Categoria<select name="category" required><option value="">Selecione</option><option value="fruits">Frutas</option><option value="vegetables">Legumes e verduras</option><option value="mixed">Misto</option></select></label>
-          <label class="field full">Descrição<textarea name="description" placeholder="Descreva o sacolão"></textarea></label>
-          <label class="field full">Resumo do conteúdo<textarea name="contents_summary" placeholder="Itens aproximados"></textarea></label>
-          <label class="field">Peso aproximado (kg)<input name="weight_kg" type="number" min="0.01" step="0.01"></label>
-          <label class="field">Quantidade total<input name="quantity_total" type="number" min="1" step="1" required></label>
-          <label class="field">Preço (R$)<input name="price" type="number" min="0.01" step="0.01" required></label>
-          <label class="field">Preço original (R$)<input name="original_price" type="number" min="0.01" step="0.01" required></label>
-          <label class="field">Início da retirada<input name="pickup_starts_at" type="datetime-local" required></label>
-          <label class="field">Fim da retirada<input name="pickup_ends_at" type="datetime-local" required></label>
-          <label class="field full">URL da imagem (opcional)<input name="image_url" type="url" placeholder="https://"></label>
-        </div><button class="primary" type="submit" disabled>Criar sacolão</button><p id="offer-feedback" class="hint" role="status"></p></form>
-      </section>
-      <section class="card" id="meus-sacoloes"><h2>Meus sacolões</h2><p class="sub">Ofertas e estoque do mercado selecionado.</p><div id="offer-list" class="empty" role="status">Selecione um mercado para carregar.</div></section>
-      <section class="card" id="pedidos"><h2>Pedidos</h2><p class="sub">Acompanhe os pedidos e as retiradas do mercado.</p><div id="order-list" class="empty" role="status">Selecione um mercado para carregar.</div></section>
-      <section class="card" id="validar"><h2>Validar retirada</h2><p class="sub">Informe o código apresentado pelo comprador para confirmar a retirada.</p><form class="pickup-form"><label class="field">Código de retirada<input type="text" placeholder="PF-…" autocomplete="off"></label><button class="primary" type="submit" disabled>Confirmar retirada</button></form><p id="pickup-feedback" class="hint" role="status"></p></section>
-    </div>
-  </main>
-  <script>
-    const marketSelect = document.getElementById('market-select');
-    const marketName = document.getElementById('market-name');
-    const marketStatus = document.getElementById('market-status');
-    const tokenKey = 'poupefruti_token';
-    const offerForm = document.getElementById('offer-form');
-    const feedback = document.getElementById('offer-feedback');
-    const submitOffer = offerForm.querySelector('button');
-    const offerList = document.getElementById('offer-list');
-    const orderList = document.getElementById('order-list');
-    const pickupForm = document.querySelector('#validar form');
-    const pickupInput = pickupForm.querySelector('input');
-    const pickupButton = pickupForm.querySelector('button');
-    const pickupFeedback = document.getElementById('pickup-feedback');
-    const approvalNotice = document.getElementById('approval-notice');
-    let refreshVersion = 0;
-    let marketApproved = false;
-    const money = value => Number(value).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
-    const dateTime = value => value ? new Date(value).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo' }) : '—';
-    const statusLabel = status => ({
-      picked_up: 'Retirado',
-      confirmed: 'Pago, aguardando retirada',
-      pending_payment: 'Aguardando pagamento',
-      cancelled: 'Cancelado',
-      expired: 'Expirado',
-    }[status] || status);
-
-    async function marketRequest(path, options = {}) {
-      const response = await fetch('http://127.0.0.1:5000/api/market/' + path, {
-        ...options,
-        headers: { ...options.headers, Authorization: 'Bearer ' + localStorage.getItem(tokenKey) }
-      });
-      if (response.status === 401) {
-        goToLogin();
-        throw new Error('Sessão encerrada.');
-      }
-      const data = await response.json();
-      if (!response.ok) throw new Error(data.error || 'Não foi possível carregar os dados.');
-      return data;
-    }
-
-    function renderList(element, rows, emptyText, describe) {
-      element.replaceChildren();
-      if (!rows.length) {
-        element.textContent = emptyText;
-        return;
-      }
-      const list = document.createElement('ul');
-      for (const row of rows) {
-        const item = document.createElement('li');
-        item.textContent = describe(row);
-        list.append(item);
-      }
-      element.append(list);
-    }
-
-    async function refreshDashboard() {
-      const id = marketSelect.value;
-      if (!id) return;
-      const version = ++refreshVersion;
-      submitOffer.disabled = true;
-      const metrics = ['active-offers', 'paid-orders', 'picked-orders'].map(key => document.getElementById(key));
-      metrics.forEach(item => item.textContent = '…');
-      offerList.textContent = orderList.textContent = 'Carregando…';
-      const query = '?market_id=' + encodeURIComponent(id);
-      const load = async (path, render, onError) => {
-        try {
-          const data = await marketRequest(path + query);
-          if (version === refreshVersion) render(data);
-        } catch (error) {
-          if (version === refreshVersion) onError(error.message);
-        }
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#f5f8f0">
+    <title>Painel do mercado — PoupeFruti</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
+    <style>
+      :root{--green:#188b37;--deep:#10451f;--orange:#f57916;--ink:#17251a;--muted:#66716a;--line:#e3e9e0;--soft:#f5f8f0;--shadow:0 8px 28px #14301912;--red:#b3261e;--amber:#d97706}
+      *{box-sizing:border-box}body{margin:0;background:var(--soft);color:var(--ink);font-family:'DM Sans',sans-serif}a{color:inherit;text-decoration:none}button,input,select,textarea{font:inherit}
+      button:not(:disabled),[role="button"]:not([aria-disabled="true"]),a[href]{ cursor: pointer; }
+      button:disabled,[aria-disabled="true"],[disabled]{ cursor: not-allowed; }
+      button:not(:disabled):hover{ filter: brightness(1.08); }
+      header{height:72px;background:white;border-bottom:1px solid var(--line)}.nav{height:100%;width:min(1440px,calc(100% - 48px));margin:auto;display:flex;align-items:center;justify-content:space-between;gap:18px}.brand{display:flex;align-items:center;gap:9px;color:var(--deep);font:900 29px 'Nunito',sans-serif;letter-spacing:-1.6px}.brand b{color:var(--orange)}.mark{position:relative;width:33px;height:33px;display:grid;place-items:center;color:var(--green);font-size:31px}.mark:after{content:'◒';position:absolute;left:4px;top:3px;color:var(--orange);font-size:27px;transform:rotate(-35deg)}.home-link{color:var(--green);font-size:14px;font-weight:800}
+      .shell{width:min(1440px,calc(100% - 48px));margin:26px auto 50px;display:grid;grid-template-columns:220px minmax(0,1fr);gap:25px;align-items:start}.sidebar,.card,.metric{background:white;border:1px solid var(--line);border-radius:17px;box-shadow:var(--shadow)}.sidebar{padding:18px 13px;position:sticky;top:18px}.sidebar h2{font:800 16px 'Nunito',sans-serif;color:var(--deep);margin:0 9px 13px}.sidebar a{display:block;padding:11px 10px;border-radius:10px;color:#405448;font-size:14px;font-weight:700}.sidebar a:hover,.sidebar a:first-of-type{background:#eaf5e5;color:#176b2d}.content{min-width:0}.heading{display:flex;justify-content:space-between;align-items:end;gap:16px;margin-bottom:17px}.eyebrow{display:inline-block;border-radius:20px;padding:6px 11px;background:#e5f1dc;color:#266b32;font-weight:800;font-size:12px}.heading h1{font:900 clamp(28px,3.3vw,40px)/1.1 'Nunito',sans-serif;color:var(--deep);margin:9px 0 4px}.heading p{margin:0;color:var(--muted);font-size:14px}.market-select{display:grid;gap:5px;min-width:210px;color:#405448;font-size:12px;font-weight:700}.market-select select,.field input,.field select,.field textarea{width:100%;border:1px solid #dce4da;border-radius:10px;background:white;color:var(--ink);padding:10px 12px;outline:none}.market-select select:focus,.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--green);box-shadow:0 0 0 3px #188b371a}.notice{padding:13px 16px;border:1px solid #e8d3ad;border-radius:12px;background:#fff7e9;color:#735020;font-size:14px;margin-bottom:16px}.notice[hidden]{display:none}.notice--blue{border-color:#b9d7ea;background:#eef4fb;color:#1d4e89}.metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;margin-bottom:18px}.metric{padding:17px 18px}.metric span{display:block;color:#5c695f;font-size:13px;font-weight:700}.metric strong{display:block;font:900 30px 'Nunito',sans-serif;color:var(--deep);margin-top:5px}.card{padding:22px;margin-bottom:17px;scroll-margin-top:18px}.card h2{font:800 22px 'Nunito',sans-serif;color:var(--deep);margin:0 0 5px}.sub{color:var(--muted);font-size:13px;margin:0 0 18px;line-height:1.5}.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.field{display:grid;gap:6px;align-content:start;color:#34483a;font-size:13px;font-weight:700}.field.full{grid-column:1/-1}.field textarea{resize:vertical;min-height:70px}.primary{margin-top:16px;border:0;border-radius:24px;padding:12px 21px;background:var(--green);color:white;font-weight:800}.primary:disabled{background:#a9b7a9;cursor:not-allowed}.primary--orange{background:var(--orange)}.primary--orange:hover{background:#e8690a}.primary--red{background:var(--red)}.primary--red:hover{background:#9a1f18}.empty{padding:18px;border:1px dashed #d6e2d1;border-radius:12px;background:#f8faf6;color:var(--muted);font-size:14px}.pickup-form{display:flex;gap:12px;align-items:end}.pickup-form .field{flex:1}.pickup-form .primary{margin:0}.hint{font-size:12px;color:var(--muted);margin:10px 0 0}.hint--error{color:var(--red);font-weight:800}.hint--ok{color:#176b2d;font-weight:800}
+      /* Cards de sacolões */
+      .offers-grid{display:grid;gap:14px;margin-bottom:10px}.offer-card{border:1px solid var(--line);border-radius:16px;background:white;padding:16px;display:grid;grid-template-columns:72px 1fr auto;gap:14px;align-items:center}.offer-photo{width:72px;height:72px;border-radius:12px;background:#edf4e8;display:grid;place-items:center;color:#6a836b;font-size:12px;overflow:hidden}.offer-photo img{width:100%;height:100%;object-fit:cover}.offer-info{display:flex;flex-direction:column;gap:4px}.offer-title{font:800 16px 'Nunito',sans-serif;color:var(--deep);margin:0}.offer-meta{font-size:13px;color:#526057;margin:0}.offer-price{font:800 16px 'Nunito',sans-serif;color:var(--deep);margin:4px 0 0}.offer-price del{font-size:12px;color:var(--muted);margin-left:6px}.offer-actions{display:flex;gap:8px;flex-shrink:0}.offer-actions button{padding:8px 14px;border-radius:10px;border:1px solid var(--line);background:white;font-weight:800;font-size:13px;color:#344238}.offer-actions button.edit{background:#f0f7eb;color:#176b2d;border-color:#dcefd1}.offer-actions button.cancel{background:#fff7f7;color:var(--red);border-color:#f4c7c7}.offer-actions button.reactivate{background:#eef4fb;color:#1d4e89;border-color:#b9d7ea}.offer-actions button.delete{background:#fff7f7;color:var(--red);border-color:#f4c7c7}.offer-actions button:disabled{opacity:0.6;cursor:not-allowed}
+      .status-badge{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:20px;font-size:12px;font-weight:800}.badge-active{background:#e9f5e3;color:#17742f}.badge-sold{background:#f3f4f6;color:#6b7280}.badge-expired{background:#fdecea;color:var(--red)}.badge-cancelled{background:#fdecea;color:var(--red)}
+      /* Cards de pedidos */
+      .orders-grid{display:grid;gap:12px;margin-bottom:10px}.order-card{border:1px solid var(--line);border-radius:16px;background:white;padding:18px;display:grid;grid-template-columns:1fr auto;gap:16px;align-items:center}.order-card.pending-pickup{border-color:#dcefd1;background:#f4f9fb}.order-info{display:flex;flex-direction:column;gap:4px}.order-number{font:800 16px 'Nunito',sans-serif;color:var(--deep);margin:0}.order-title{font-size:14px;color:#526057;margin:0}.order-meta{font-size:13px;color:#526057;margin:4px 0 0}.order-total{font:900 20px 'Nunito',sans-serif;color:var(--deep);text-align:right;margin:0}.order-actions{display:flex;flex-direction:column;gap:8px;align-items:flex-end;text-align:right}.order-time{font-size:12px;color:var(--muted);margin:0}
+      .order-badge{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:20px;font-size:12px;font-weight:800}.badge-pending-payment{background:#fff8ed;color:#a55306}.badge-confirmed{background:#eef4fb;color:#1d4e89}.badge-picked-up{background:#e9f5e3;color:#17742f}.badge-cancelled{background:#fdecea;color:var(--red)}.badge-expired{background:#fdecea;color:var(--red)}
+      /* Filtros de pedidos */
+      .order-filters{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}.filter-chip{padding:7px 14px;border-radius:20px;border:1px solid var(--line);background:white;font-weight:800;font-size:13px;color:#344238}.filter-chip.active{background:var(--green);color:white;border-color:var(--green)}
+      /* Formulário de edição */
+      .edit-banner{background:#eef4fb;border:1px solid #b9d7ea;border-radius:12px;padding:12px 16px;margin-bottom:16px;display:flex;align-items:center;gap:12px}.edit-banner b{color:#1d4e89}.edit-banner button{margin-left:auto;border:0;background:transparent;color:#1d4e89;font-weight:800;font-size:13px;padding:0}
+      @media(max-width:900px){.shell{grid-template-columns:1fr}.sidebar{position:static;display:flex;flex-wrap:wrap;gap:4px}.sidebar h2{width:100%;margin-bottom:3px}.heading{align-items:start;flex-direction:column}.market-select{width:100%}.offer-card{grid-template-columns:1fr}.offer-actions{justify-content:flex-end}.order-card{grid-template-columns:1fr}.order-total{text-align:left}.order-actions{align-items:flex-start;flex-direction:row;justify-content:space-between}}
+      @media(max-width:600px){.nav,.shell{width:calc(100% - 28px)}.brand{font-size:23px}header{height:62px}.shell{margin-top:15px;gap:14px}.metrics,.form-grid{grid-template-columns:1fr}.field.full{grid-column:auto}.card{padding:17px}.pickup-form{align-items:stretch;flex-direction:column}}
+    </style>
+  </head>
+  <body>
+    <header><div class="nav"><a class="brand" href="index.html"><span class="mark" aria-hidden="true">◒</span><span>Poupe<b>Fruti</b></span></a><a class="home-link" href="index.html">← Voltar à home</a></div></header>
+    <main class="shell">
+      <nav class="sidebar" aria-label="Seções do painel"><h2>Painel do mercado</h2><a href="#resumo">Resumo</a><a href="#novo-sacolao">Novo sacolão</a><a href="#meus-sacoloes">Meus sacolões</a><a href="#pedidos">Pedidos</a><a href="#validar">Validar retirada</a></nav>
+      <div class="content">
+        <div class="heading"><div><span class="eyebrow">Área do mercado</span><h1>Painel do mercado</h1><p id="market-name">Gerencie seus sacolões e acompanhe as retiradas.</p></div><label class="market-select">Mercado<select id="market-select" disabled><option>Carregando mercados…</option></select></label></div>
+        <div class="notice" id="market-status" role="status">Carregando mercados…</div>
+        <div class="notice notice--blue" id="approval-notice" role="status" hidden>Seu mercado está aguardando aprovação. Enquanto não for aprovado, não é possível criar ou editar sacolões.</div>
+        <section id="resumo" aria-label="Resumo do mercado" class="metrics">
+          <div class="metric"><span>Sacolões ativos</span><strong id="active-offers">—</strong></div>
+          <div class="metric"><span>Pagos aguardando retirada</span><strong id="paid-orders">—</strong></div>
+          <div class="metric"><span>Retirados hoje</span><strong id="picked-orders">—</strong></div>
+        </section>
+        <section class="card" id="novo-sacolao"><h2>Novo sacolão</h2><p class="sub">Preencha os dados da oferta e a janela de retirada em horário de São Paulo.</p>
+          <div id="edit-banner" class="edit-banner" hidden><b>Editando sacolão</b><button type="button" id="cancel-edit">Cancelar edição</button></div>
+          <form id="offer-form"><div class="form-grid">
+            <label class="field">Título<input name="title" type="text" placeholder="Nome do sacolão" required></label>
+            <label class="field">Categoria<select name="category" required><option value="">Selecione</option><option value="fruits">Frutas</option><option value="vegetables">Legumes e verduras</option><option value="mixed">Misto</option></select></label>
+            <label class="field full">Descrição<textarea name="description" placeholder="Descreva o sacolão"></textarea></label>
+            <label class="field full">Resumo do conteúdo<textarea name="contents_summary" placeholder="Itens aproximados"></textarea></label>
+            <label class="field">Peso aproximado (kg)<input name="weight_kg" type="number" min="0.01" step="0.01"></label>
+            <label class="field">Quantidade total<input name="quantity_total" type="number" min="1" step="1" required></label>
+            <label class="field">Quantidade disponível<input name="quantity_available" type="number" min="0" step="1" required></label>
+            <label class="field">Preço (R$)<input name="price" type="number" min="0.01" step="0.01" required></label>
+            <label class="field">Preço original (R$)<input name="original_price" type="number" min="0.01" step="0.01" required></label>
+            <label class="field">Início da retirada<input name="pickup_starts_at" type="datetime-local" required></label>
+            <label class="field">Fim da retirada<input name="pickup_ends_at" type="datetime-local" required></label>
+            <label class="field full">URL da imagem (opcional)<input name="image_url" type="url" placeholder="https://"></label>
+          </div><button class="primary" type="submit" id="submit-offer" disabled>Criar sacolão</button><p id="offer-feedback" class="hint" role="status"></p></form>
+        </section>
+        <section class="card" id="meus-sacoloes"><h2>Meus sacolões</h2><p class="sub">Ofertas e estoque do mercado selecionado.</p>
+          <div class="offer-search-filters" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px">
+            <div class="field" style="flex:1;min-width:200px"><label class="field" style="margin:0">Pesquisar sacolão…<input id="offer-search" type="search" placeholder="Título, descrição ou conteúdo"></label></div>
+            <div class="order-filters" style="gap:6px"><button class="filter-chip active" data-filter-status="active">Ativos</button><button class="filter-chip" data-filter-status="cancelled">Cancelados</button><button class="filter-chip" data-filter-status="expired">Expirados</button><button class="filter-chip" data-filter-status="all">Todos</button></div>
+            <div class="order-filters" style="gap:6px"><button class="filter-chip active" data-filter-period="all">Todo o histórico</button><button class="filter-chip" data-filter-period="today">Hoje</button><button class="filter-chip" data-filter-period="last_7_days">Últimos 7 dias</button><button class="filter-chip" data-filter-period="last_30_days">Últimos 30 dias</button></div>
+          </div>
+          <div id="offer-results-info" style="margin-bottom:8px;font-size:13px;color:var(--muted)"></div>
+          <div id="offer-list" class="empty" role="status">Selecione um mercado para carregar.</div>
+          <button type="button" id="offer-load-more" class="primary" style="margin-top:10px;display:none">Carregar mais</button>
+        </section>
+        <section class="card" id="pedidos"><h2>Pedidos</h2><p class="sub">Acompanhe os pedidos do mercado selecionado.</p>
+          <div class="order-filters"><button class="filter-chip active" data-filter="all">Todos</button><button class="filter-chip" data-filter="pending_pickup">Aguardando retirada</button><button class="filter-chip" data-filter="picked_up">Retirados</button></div>
+          <div id="order-list" class="empty" role="status">Selecione um mercado para carregar.</div>
+        </section>
+        <section class="card" id="validar"><h2>Validar retirada</h2><p class="sub">Informe o código apresentado pelo comprador para confirmar a retirada.</p><form class="pickup-form"><label class="field">Código de retirada<input type="text" placeholder="PF-…" autocomplete="off"></label><button class="primary" type="submit" disabled>Confirmar retirada</button></form><p id="pickup-feedback" class="hint" role="status"></p></section>
+      </div>
+    </main>
+    <script>
+      const marketSelect = document.getElementById('market-select');
+      const marketName = document.getElementById('market-name');
+      const marketStatus = document.getElementById('market-status');
+      const approvalNotice = document.getElementById('approval-notice');
+      const tokenKey = 'poupefruti_token';
+      const offerForm = document.getElementById('offer-form');
+      const feedback = document.getElementById('offer-feedback');
+      const submitOffer = document.getElementById('submit-offer');
+      const editBanner = document.getElementById('edit-banner');
+      const cancelEditBtn = document.getElementById('cancel-edit');
+      const offerList = document.getElementById('offer-list');
+      const offerResultsInfo = document.getElementById('offer-results-info');
+      const offerSearchInput = document.getElementById('offer-search');
+      const offerLoadMore = document.getElementById('offer-load-more');
+      const orderList = document.getElementById('order-list');
+      const pickupForm = document.querySelector('#validar form');
+      const pickupInput = pickupForm.querySelector('input');
+      const pickupButton = pickupForm.querySelector('button');
+      const pickupFeedback = document.getElementById('pickup-feedback');
+      let refreshVersion = 0;
+      let marketApproved = false;
+      let editingOfferId = null;
+      let orderFilter = 'all';
+      let offerSearch = '';
+      let offerStatusFilter = 'active';
+      let offerPeriodFilter = 'all';
+      let offerOffset = 0;
+      let offerHasMore = false;
+      let offerSearchDebounceTimer = null;
+      const money = value => Number(value).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+      const SAO_PAULO = 'America/Sao_Paulo';
+      const dateTime = value => value ? new Date(value).toLocaleString('pt-BR', { timeZone: SAO_PAULO }) : '—';
+      const dateShort = value => {
+        if (!value) return '—';
+        const d = new Date(value);
+        if (Number.isNaN(d.getTime())) return '—';
+        const today = new Date();
+        today.setHours(0,0,0,0);
+        const d0 = new Date(d.getTime());
+        d0.setHours(0,0,0,0);
+        const diff = Math.round((d0 - today) / 86400000);
+        if (diff === 0) return 'Hoje';
+        if (diff === 1) return 'Amanhã';
+        return d.toLocaleDateString('pt-BR', { timeZone: SAO_PAULO, day: '2-digit', month: '2-digit' });
       };
-      await Promise.all([
-        load('summary', data => {
-          [data.active_offers, data.paid_pending_pickup, data.picked_up_today].forEach((value, index) => metrics[index].textContent = value ?? '—');
-        }, () => metrics.forEach(item => item.textContent = 'Erro')),
-        load('offers', rows => renderList(offerList, rows, 'Nenhum sacolão cadastrado.', row =>
-          `${row.title} · ${row.category} · ${money(row.price)} · Estoque ${row.quantity_available}/${row.quantity_total} · ${dateTime(row.pickup_starts_at)} até ${dateTime(row.pickup_ends_at)} · ${row.status}`
-        ), message => offerList.textContent = 'Erro: ' + message),
-        load('orders', rows => renderList(orderList, rows, 'Nenhum pedido encontrado.', row =>
-          `${row.offer_title} · Quantidade ${row.quantity} · ${money(row.total_amount)} · ${statusLabel(row.status)} · Pago: ${dateTime(row.paid_at)} · Retirada: ${dateTime(row.picked_up_at)}`
-        ), message => orderList.textContent = 'Erro: ' + message)
-      ]);
-      if (version === refreshVersion) submitOffer.disabled = !marketApproved || !marketSelect.value;
-    }
+      const timeOnly = value => value ? new Date(value).toLocaleString('pt-BR', { timeZone: SAO_PAULO, hour: '2-digit', minute: '2-digit', hour12: false }) : '—';
+      const translateCategory = c => ({ fruits: 'Frutas', vegetables: 'Legumes e verduras', mixed: 'Misto' })[c] || c;
+      const offerStatusLabel = s => ({ active: 'Ativo', sold_out: 'Esgotado', expired: 'Expirado', cancelled: 'Cancelado' })[s] || s;
+      const offerStatusClass = s => ({ active: 'badge-active', sold_out: 'badge-sold', expired: 'badge-expired', cancelled: 'badge-cancelled' })[s] || 'badge-sold';
+      const orderStatusLabel = s => ({ pending_payment: 'Aguardando pagamento', confirmed: 'Pago — aguardando retirada', picked_up: 'Retirado', cancelled: 'Cancelado', expired: 'Expirado' })[s] || s;
+      const orderStatusClass = s => ({ pending_payment: 'badge-pending-payment', confirmed: 'badge-confirmed', picked_up: 'badge-picked-up', cancelled: 'badge-cancelled', expired: 'badge-expired' })[s] || 'badge-sold';
 
-    offerForm.addEventListener('submit', async event => {
-      event.preventDefault();
-      const id = marketSelect.value;
-      if (!id) return;
-      const data = Object.fromEntries(new FormData(offerForm));
-      data.market_id = Number(id);
-      data.quantity_total = Number(data.quantity_total);
-      if (Number(data.original_price) < Number(data.price) || data.pickup_ends_at <= data.pickup_starts_at) {
-        feedback.textContent = 'Confira o preço original e a janela de retirada.';
-        return;
-      }
-      submitOffer.disabled = true;
-      feedback.textContent = 'Criando sacolão…';
-      try {
-        await marketRequest('offers', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(data)
+      async function marketRequest(path, options = {}) {
+        const response = await fetch('http://127.0.0.1:5000/api/market/' + path, {
+          ...options,
+          headers: { ...options.headers, Authorization: 'Bearer ' + localStorage.getItem(tokenKey) }
         });
-        offerForm.reset();
-        feedback.textContent = 'Sacolão criado com sucesso.';
-        await refreshDashboard();
-      } catch (error) {
-        feedback.textContent = 'Erro: ' + error.message;
-      } finally {
-        submitOffer.disabled = !marketSelect.value;
-      }
-    });
-
-    pickupForm.addEventListener('submit', async event => {
-      event.preventDefault();
-      const id = marketSelect.value;
-      if (!id) return;
-      const code = pickupInput.value.trim();
-      if (!code) {
-        pickupFeedback.textContent = 'Informe o código de retirada.';
-        return;
-      }
-      pickupButton.disabled = true;
-      pickupFeedback.textContent = 'Validando retirada…';
-      pickupFeedback.className = 'hint';
-      try {
-        const response = await fetch('http://127.0.0.1:5000/api/market/orders/validate-pickup', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            Authorization: 'Bearer ' + localStorage.getItem(tokenKey)
-          },
-          body: JSON.stringify({ market_id: Number(id), pickup_code: code })
-        });
+        if (response.status === 401) { goToLogin(); throw new Error('Sessão encerrada.'); }
         const data = await response.json();
-        if (!response.ok) throw new Error(data.error || 'Não foi possível validar a retirada.');
-        pickupFeedback.textContent = 'Retirada confirmada com sucesso.';
-        pickupFeedback.className = 'hint hint--ok';
-        pickupInput.value = '';
-        await refreshDashboard();
-      } catch (error) {
-        pickupFeedback.textContent = 'Erro: ' + (error.message || 'Não foi possível validar a retirada.');
-        pickupFeedback.className = 'hint hint--error';
-      } finally {
-        pickupButton.disabled = !marketSelect.value;
+        if (!response.ok) throw new Error(data.error || 'Não foi possível carregar os dados.');
+        return data;
       }
-    });
 
-    function goToLogin() {
-      localStorage.removeItem(tokenKey);
-      window.location.replace('login.html');
-    }
-
-    async function loadMarkets() {
-      const token = localStorage.getItem(tokenKey);
-      if (!token) {
-        goToLogin();
-        return;
+      function resetEditState() {
+        editingOfferId = null;
+        editBanner.hidden = true;
+        offerForm.reset();
+        submitOffer.textContent = 'Criar sacolão';
+        submitOffer.disabled = !marketApproved || !marketSelect.value;
+        feedback.textContent = '';
       }
-      try {
-        const response = await fetch('http://127.0.0.1:5000/api/market/me', {
-          headers: { Authorization: `Bearer ${token}` }
-        });
-        if (response.status === 401) {
-          goToLogin();
-          return;
-        }
-        if (!response.ok) throw new Error('Não foi possível carregar seus mercados agora.');
-        const markets = await response.json();
-        if (!Array.isArray(markets)) throw new Error('Resposta inválida da API.');
-        marketSelect.replaceChildren();
-        if (markets.length === 0) {
-          marketSelect.add(new Option('Nenhum mercado vinculado', ''));
-          marketStatus.textContent = 'Sua conta ainda não está vinculada a um mercado.';
-          return;
-        }
-        for (const market of markets) {
-          marketSelect.add(new Option(market.name, String(market.id)));
-        }
-        marketSelect.disabled = markets.length === 1;
-        const showMarket = () => {
-          const market = markets.find(item => String(item.id) === marketSelect.value);
-          if (market) {
-            marketName.textContent = market.name;
-            // Aviso de mercado aguardando aprovação.
-            const approved = market.is_verified === true && market.is_active === true;
-            marketApproved = approved;
-            approvalNotice.hidden = approved;
-            submitOffer.disabled = !approved || !marketSelect.value;
-            if (!approved) {
-              feedback.textContent = '';
-              pickupFeedback.textContent = '';
+
+      function renderOfferCard(offer) {
+        const card = document.createElement('article');
+        card.className = 'offer-card';
+        const imgUrl = offer.image_url;
+        const statusClass = offerStatusClass(offer.status);
+        const isCancelled = offer.status === 'cancelled';
+        card.innerHTML = `
+          <div class="offer-photo">${imgUrl ? `<img src="${escapeHtml(imgUrl)}" alt="${escapeHtml(offer.title)}" loading="lazy">` : '<div>Foto não disponível</div>'}</div>
+          <div class="offer-info">
+            <p class="offer-title">${escapeHtml(offer.title)}</p>
+            <p class="offer-meta">${translateCategory(offer.category)} · ${money(offer.price)}${offer.original_price > offer.price ? ` <del>${money(offer.original_price)}</del>` : ''}</p>
+            <p class="offer-meta">Estoque ${offer.quantity_available}/${offer.quantity_total} · ${dateShort(offer.pickup_starts_at)}, das ${timeOnly(offer.pickup_starts_at)} às ${timeOnly(offer.pickup_ends_at)}</p>
+            <span class="status-badge ${statusClass}">${offerStatusLabel(offer.status)}</span>
+          </div>
+          <div class="offer-actions">
+            ${isCancelled
+              ? `<button type="button" class="reactivate" data-id="${offer.id}">Reativar</button><button type="button" class="delete" data-id="${offer.id}">Apagar</button>`
+              : `<button type="button" class="edit" data-id="${offer.id}">Editar</button><button type="button" class="cancel" data-id="${offer.id}">Cancelar</button>`
             }
-          }
-          feedback.textContent = '';
-          pickupFeedback.textContent = '';
-          pickupButton.disabled = !marketSelect.value;
-          refreshDashboard();
-        };
-        marketSelect.addEventListener('change', showMarket);
-        showMarket();
-        marketStatus.hidden = true;
-      } catch (error) {
-        marketSelect.replaceChildren(new Option('Mercados indisponíveis', ''));
-        marketStatus.textContent = error instanceof TypeError
-          ? 'Não foi possível conectar à API. Verifique se o servidor está ligado.'
-          : error.message;
+          </div>
+        `;
+        if (isCancelled) {
+          card.querySelector('.reactivate').addEventListener('click', () => confirmReactivateOffer(offer));
+          card.querySelector('.delete').addEventListener('click', () => confirmDeleteOffer(offer));
+        } else {
+          card.querySelector('.edit').addEventListener('click', () => openEditOffer(offer));
+          card.querySelector('.cancel').addEventListener('click', () => confirmCancelOffer(offer));
+        }
+        return card;
       }
-    }
 
-    loadMarkets();
-  </script>
-</body>
+      function openEditOffer(offer) {
+        editingOfferId = offer.id;
+        editBanner.hidden = false;
+        offerForm.title.value = offer.title;
+        offerForm.category.value = offer.category;
+        offerForm.description.value = offer.description || '';
+        offerForm.contents_summary.value = offer.contents_summary || '';
+        offerForm.weight_kg.value = offer.weight_kg || '';
+        offerForm.quantity_total.value = offer.quantity_total;
+        offerForm.quantity_available.value = offer.quantity_available;
+        offerForm.price.value = offer.price;
+        offerForm.original_price.value = offer.original_price;
+        offerForm.pickup_starts_at = offer.pickup_starts_at;
+        offerForm.pickup_ends_at = offer.pickup_ends_at;
+        offerForm.image_url.value = offer.image_url || '';
+        // Preencher datetime-local (formato YYYY-MM-DDTHH:MM)
+        offerForm.elements['pickup_starts_at'].value = formatDateTimeLocal(offer.pickup_starts_at);
+        offerForm.elements['pickup_ends_at'].value = formatDateTimeLocal(offer.pickup_ends_at);
+        submitOffer.textContent = 'Salvar alterações';
+        submitOffer.disabled = !marketApproved || !marketSelect.value;
+        feedback.textContent = '';
+        offerForm.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+
+      function formatDateTimeLocal(value) {
+        if (!value) return '';
+        const d = new Date(value);
+        if (Number.isNaN(d.getTime())) return '';
+        const pad = n => String(n).padStart(2, '0');
+        return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+      }
+
+      async function confirmCancelOffer(offer) {
+        if (!confirm(`Cancelar o sacolão “${offer.title}”? Esta ação não pode ser desfeita.`)) return;
+        const id = marketSelect.value;
+        if (!id) return;
+        try {
+          const response = await fetch(`http://127.0.0.1:5000/api/market/offers/${offer.id}/cancel`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + localStorage.getItem(tokenKey) },
+            body: JSON.stringify({ market_id: Number(id) })
+          });
+          const data = await response.json();
+          if (!response.ok) throw new Error(data.error || 'Não foi possível cancelar o sacolão.');
+          feedback.textContent = 'Sacolão cancelado.';
+          feedback.className = 'hint hint--ok';
+          await refreshDashboard();
+        } catch (error) {
+          feedback.textContent = 'Erro: ' + (error.message || 'Não foi possível cancelar o sacolão.');
+          feedback.className = 'hint hint--error';
+        }
+      }
+
+      async function confirmReactivateOffer(offer) {
+        if (!confirm(`Reativar o sacolão “${offer.title}”? Ele voltará a aparecer na home.`)) return;
+        const id = marketSelect.value;
+        if (!id) return;
+        try {
+          const response = await fetch(`http://127.0.0.1:5000/api/market/offers/${offer.id}/reactivate`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + localStorage.getItem(tokenKey) },
+            body: JSON.stringify({ market_id: Number(id) })
+          });
+          const data = await response.json();
+          if (!response.ok) throw new Error(data.error || 'Não foi possível reativar o sacolão.');
+          feedback.textContent = 'Sacolão reativado com sucesso.';
+          feedback.className = 'hint hint--ok';
+          await refreshDashboard();
+        } catch (error) {
+          feedback.textContent = 'Erro: ' + (error.message || 'Não foi possível reativar o sacolão.');
+          feedback.className = 'hint hint--error';
+        }
+      }
+
+      async function confirmDeleteOffer(offer) {
+        if (!confirm(`Apagar o sacolão “${offer.title}”? Esta ação é definitiva e não pode ser desfeita.`)) return;
+        const id = marketSelect.value;
+        if (!id) return;
+        try {
+          const response = await fetch(`http://127.0.0.1:5000/api/market/offers/${offer.id}`, {
+            method: 'DELETE',
+            headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + localStorage.getItem(tokenKey) },
+            body: JSON.stringify({ market_id: Number(id) })
+          });
+          const data = await response.json();
+          if (!response.ok) throw new Error(data.error || 'Não foi possível apagar o sacolão.');
+          feedback.textContent = 'Sacolão apagado.';
+          feedback.className = 'hint hint--ok';
+          await refreshDashboard();
+        } catch (error) {
+          feedback.textContent = 'Erro: ' + (error.message || 'Não foi possível apagar o sacolão.');
+          feedback.className = 'hint hint--error';
+        }
+      }
+
+      function renderOrderCard(order) {
+        const card = document.createElement('article');
+        card.className = 'order-card' + (order.status === 'confirmed' ? ' pending-pickup' : '');
+        const badgeClass = orderStatusClass(order.status);
+        const paidAt = order.paid_at ? `<p class="order-time">Pagamento: ${dateTime(order.paid_at)}</p>` : '';
+        const pickedAt = order.picked_up_at ? `<p class="order-time">Retirada: ${dateTime(order.picked_up_at)}</p>` : '';
+        card.innerHTML = `
+          <div class="order-info">
+            <p class="order-number">Pedido #${order.id}</p>
+            <p class="order-title">${escapeHtml(order.offer_title)}</p>
+            <p class="order-meta">${order.quantity} ${order.quantity === 1 ? 'sacolão' : 'sacolões'} · Total ${money(order.total_amount)}${paidAt}${pickedAt}</p>
+            <span class="order-badge ${badgeClass}">${orderStatusLabel(order.status)}</span>
+          </div>
+          <div class="order-total">${money(order.total_amount)}</div>
+        `;
+        return card;
+      }
+
+      function filterOrders(rows) {
+        if (orderFilter === 'pending_pickup') return rows.filter(r => r.status === 'confirmed' && r.paid_at && !r.picked_up_at);
+        if (orderFilter === 'picked_up') return rows.filter(r => r.picked_up_at);
+        return rows;
+      }
+
+      async function refreshDashboard() {
+        const id = marketSelect.value;
+        if (!id) return;
+        const version = ++refreshVersion;
+        submitOffer.disabled = true;
+        const metrics = ['active-offers', 'paid-orders', 'picked-orders'].map(key => document.getElementById(key));
+        metrics.forEach(item => item.textContent = '…');
+        offerList.textContent = orderList.textContent = 'Carregando…';
+        const query = '?market_id=' + encodeURIComponent(id) +
+          '&q=' + encodeURIComponent(offerSearch) +
+          '&status=' + encodeURIComponent(offerStatusFilter) +
+          '&period=' + encodeURIComponent(offerPeriodFilter) +
+          '&limit=' + 20 +
+          '&offset=' + offerOffset;
+        const load = async (path, render, onError) => {
+          try {
+            const data = await marketRequest(path + query);
+            if (version === refreshVersion) render(data);
+          } catch (error) {
+            if (version === refreshVersion) onError(error.message);
+          }
+        };
+        await Promise.all([
+          load('summary', data => {
+            [data.active_offers, data.paid_pending_pickup, data.picked_up_today].forEach((value, index) => metrics[index].textContent = value ?? '—');
+          }, () => metrics.forEach(item => item.textContent = 'Erro')),
+          load('offers', data => {
+            const rows = data.offers;
+            const total = data.total;
+            offerHasMore = offerOffset + rows.length < total;
+            offerLoadMore.style.display = offerHasMore ? 'inline-block' : 'none';
+            offerResultsInfo.textContent = total === 1 ? '1 resultado encontrado' : total + ' resultados encontrados';
+            if (offerOffset === 0) {
+              offerList.replaceChildren();
+            }
+            if (!rows.length) {
+              if (offerOffset === 0) {
+                offerList.textContent = 'Nenhum sacolão encontrado.';
+                offerResultsInfo.textContent = 'Nenhum resultado encontrado.';
+              }
+              return;
+            }
+            offerList.textContent = '';
+            const grid = document.createElement('div'); grid.className = 'offers-grid';
+            rows.forEach(row => grid.appendChild(renderOfferCard(row)));
+            offerList.appendChild(grid);
+          }, message => offerList.textContent = 'Erro: ' + message),
+          load('orders', rows => {
+            orderList.replaceChildren();
+            const filtered = filterOrders(rows);
+            if (!filtered.length) { orderList.textContent = 'Nenhum pedido encontrado.'; return; }
+            const grid = document.createElement('div'); grid.className = 'orders-grid';
+            // Pedidos confirmados e pagos primeiro
+            const sorted = [...filtered].sort((a, b) => {
+              const aFirst = a.status === 'confirmed' && a.paid_at && !a.picked_up_at ? 0 : 1;
+              const bFirst = b.status === 'confirmed' && b.paid_at && !b.picked_up_at ? 0 : 1;
+              return aFirst - bFirst || new Date(b.order_created_at || 0) - new Date(a.order_created_at || 0);
+            });
+            sorted.forEach(row => grid.appendChild(renderOrderCard(row)));
+            orderList.appendChild(grid);
+          }, message => orderList.textContent = 'Erro: ' + message)
+        ]);
+        if (version === refreshVersion) submitOffer.disabled = !marketApproved || !marketSelect.value;
+      }
+
+      function updateFilterChips() {
+        document.querySelectorAll('.filter-chip').forEach(chip => {
+          const statusFilter = chip.dataset.filterStatus;
+          const periodFilter = chip.dataset.filterPeriod;
+          if (statusFilter !== undefined) {
+            chip.classList.toggle('active', statusFilter === offerStatusFilter);
+          }
+          if (periodFilter !== undefined) {
+            chip.classList.toggle('active', periodFilter === offerPeriodFilter);
+          }
+        });
+      }
+
+      function setupOfferFilters() {
+        offerSearchInput.addEventListener('input', () => {
+          clearTimeout(offerSearchDebounceTimer);
+          offerSearchDebounceTimer = setTimeout(() => {
+            offerSearch = offerSearchInput.value.trim();
+            offerOffset = 0;
+            offerHasMore = false;
+            offerLoadMore.style.display = 'none';
+            refreshDashboard();
+          }, 400);
+        });
+
+        document.querySelectorAll('.filter-chip').forEach(chip => {
+          chip.addEventListener('click', () => {
+            const statusFilter = chip.dataset.filterStatus;
+            const periodFilter = chip.dataset.filterPeriod;
+            if (statusFilter !== undefined) {
+              offerStatusFilter = statusFilter;
+            }
+            if (periodFilter !== undefined) {
+              offerPeriodFilter = periodFilter;
+            }
+            offerOffset = 0;
+            offerHasMore = false;
+            offerLoadMore.style.display = 'none';
+            updateFilterChips();
+            refreshDashboard();
+          });
+        });
+
+        offerLoadMore.addEventListener('click', () => {
+          offerOffset += 20;
+          refreshDashboard();
+        });
+      }
+
+      offerForm.addEventListener('submit', async event => {
+        event.preventDefault();
+        const id = marketSelect.value;
+        if (!id) return;
+        const data = Object.fromEntries(new FormData(offerForm));
+        data.market_id = Number(id);
+        data.quantity_total = Number(data.quantity_total);
+        data.quantity_available = Number(data.quantity_available);
+        data.price = Number(data.price);
+        data.original_price = Number(data.original_price);
+        if (Number(data.original_price) < Number(data.price) || data.pickup_ends_at <= data.pickup_starts_at) {
+          feedback.textContent = 'Confira o preço original e a janela de retirada.';
+          feedback.className = 'hint hint--error';
+          return;
+        }
+        if (data.quantity_available < 0) {
+          feedback.textContent = 'A quantidade disponível não pode ser negativa.';
+          feedback.className = 'hint hint--error';
+          return;
+        }
+        submitOffer.disabled = true;
+        feedback.textContent = editingOfferId ? 'Salvando alterações…' : 'Criando sacolão…';
+        feedback.className = 'hint';
+        try {
+          const path = editingOfferId ? `offers/${editingOfferId}` : 'offers';
+          const method = editingOfferId ? 'PATCH' : 'POST';
+          const response = await marketRequest(path, { method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
+          if (!response.ok) throw new Error((await response.json()).error || 'Não foi possível salvar.');
+          feedback.textContent = editingOfferId ? 'Sacolão atualizado com sucesso.' : 'Sacolão criado com sucesso.';
+          feedback.className = 'hint hint--ok';
+          resetEditState();
+          await refreshDashboard();
+        } catch (error) {
+          feedback.textContent = 'Erro: ' + (error.message || 'Não foi possível salvar o sacolão.');
+          feedback.className = 'hint hint--error';
+        } finally {
+          submitOffer.disabled = !marketApproved || !marketSelect.value;
+        }
+      });
+
+      cancelEditBtn.addEventListener('click', resetEditState);
+
+      pickupForm.addEventListener('submit', async event => {
+        event.preventDefault();
+        const id = marketSelect.value;
+        if (!id) return;
+        const code = pickupInput.value.trim();
+        if (!code) {
+          pickupFeedback.textContent = 'Informe o código de retirada.';
+          return;
+        }
+        pickupButton.disabled = true;
+        pickupFeedback.textContent = 'Validando retirada…';
+        pickupFeedback.className = 'hint';
+        try {
+          const response = await fetch('http://127.0.0.1:5000/api/market/orders/validate-pickup', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + localStorage.getItem(tokenKey) },
+            body: JSON.stringify({ market_id: Number(id), pickup_code: code })
+          });
+          const data = await response.json();
+          if (!response.ok) throw new Error(data.error || 'Não foi possível validar a retirada.');
+          pickupFeedback.textContent = 'Retirada confirmada com sucesso.';
+          pickupFeedback.className = 'hint hint--ok';
+          pickupInput.value = '';
+          await refreshDashboard();
+        } catch (error) {
+          pickupFeedback.textContent = 'Erro: ' + (error.message || 'Não foi possível validar a retirada.');
+          pickupFeedback.className = 'hint hint--error';
+        } finally {
+          pickupButton.disabled = !marketSelect.value;
+        }
+      });
+
+      function escapeHtml(value) {
+        return String(value ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+      }
+
+      function goToLogin() {
+        localStorage.removeItem(tokenKey);
+        window.location.replace('login.html');
+      }
+
+      async function loadMarkets() {
+        const token = localStorage.getItem(tokenKey);
+        if (!token) { goToLogin(); return; }
+        try {
+          const response = await fetch('http://127.0.0.1:5000/api/market/me', { headers: { Authorization: `Bearer ${token}` } });
+          if (response.status === 401) { goToLogin(); return; }
+          if (!response.ok) throw new Error('Não foi possível carregar seus mercados agora.');
+          const markets = await response.json();
+          if (!Array.isArray(markets)) throw new Error('Resposta inválida da API.');
+          marketSelect.replaceChildren();
+          if (markets.length === 0) {
+            marketSelect.add(new Option('Nenhum mercado vinculado', ''));
+            marketStatus.textContent = 'Sua conta ainda não está vinculada a um mercado.';
+            return;
+          }
+          for (const market of markets) {
+            marketSelect.add(new Option(market.name, String(market.id)));
+          }
+          marketSelect.disabled = markets.length === 1;
+          const showMarket = () => {
+            const market = markets.find(item => String(item.id) === marketSelect.value);
+            if (market) {
+              marketName.textContent = market.name;
+              const approved = market.is_verified === true && market.is_active === true;
+              marketApproved = approved;
+              approvalNotice.hidden = approved;
+              resetEditState();
+            }
+            // Resetar busca e filtros ao trocar de mercado.
+            offerSearch = '';
+            offerStatusFilter = 'active';
+            offerPeriodFilter = 'all';
+            offerOffset = 0;
+            offerHasMore = false;
+            offerSearchInput.value = '';
+            updateFilterChips();
+            offerLoadMore.style.display = 'none';
+            feedback.textContent = '';
+            pickupFeedback.textContent = '';
+            pickupButton.disabled = !marketSelect.value;
+            refreshDashboard();
+          };
+          marketSelect.addEventListener('change', showMarket);
+          showMarket();
+          marketStatus.hidden = true;
+        } catch (error) {
+          marketSelect.replaceChildren(new Option('Mercados indisponíveis', ''));
+          marketStatus.textContent = error instanceof TypeError
+            ? 'Não foi possível conectar à API. Verifique se o servidor está ligado.'
+            : error.message;
+        }
+      }
+
+      // Filtros de pedidos
+      document.querySelectorAll('.filter-chip').forEach(chip => {
+        chip.addEventListener('click', () => {
+          document.querySelectorAll('.filter-chip').forEach(c => c.classList.toggle('active', c === chip));
+          orderFilter = chip.dataset.filter;
+          refreshDashboard();
+        });
+      });
+
+      setupOfferFilters();
+      loadMarkets();
+    </script>
+  </body>
 </html>
