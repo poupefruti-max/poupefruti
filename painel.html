@@ -28,8 +28,21 @@
       .edit-banner{background:#eef4fb;border:1px solid #b9d7ea;border-radius:12px;padding:12px 16px;margin-bottom:16px;display:flex;align-items:center;gap:12px}.edit-banner b{color:#1d4e89}.edit-banner button{margin-left:auto;border:0;background:transparent;color:#1d4e89;font-weight:800;font-size:13px;padding:0}
       @media(max-width:900px){.shell{grid-template-columns:1fr}.sidebar{position:static;display:flex;flex-wrap:wrap;gap:4px}.sidebar h2{width:100%;margin-bottom:3px}.heading{align-items:start;flex-direction:column}.market-select{width:100%}.offer-card{grid-template-columns:1fr}.offer-actions{justify-content:flex-end}.order-card{grid-template-columns:1fr}.order-total{text-align:left}.order-actions{align-items:flex-start;flex-direction:row;justify-content:space-between}}
       @media(max-width:600px){.nav,.shell{width:calc(100% - 28px)}.brand{font-size:23px}header{height:62px}.shell{margin-top:15px;gap:14px}.metrics,.form-grid{grid-template-columns:1fr}.field.full{grid-column:auto}.card{padding:17px}.pickup-form{align-items:stretch;flex-direction:column}}
+      /* Notificações de novos pedidos pagos */
+      #notify-container{position:fixed;top:14px;right:14px;z-index:60;display:flex;flex-direction:column;gap:10px;pointer-events:none}
+      .notify-popup{pointer-events:auto;background:#fff;border-left:4px solid var(--green);border-radius:12px;padding:14px 16px 14px 14px;min-width:250px;max-width:360px;box-shadow:var(--shadow);position:relative;animation:notify-in 240ms ease-out}
+      @keyframes notify-in{from{opacity:0;transform:translateX(140px)}to{opacity:1;transform:none}}
+      .notify-popup .notify-title{font:800 15px 'Nunito',sans-serif;color:var(--deep);margin:0 0 5px}
+      .notify-popup .notify-qty{margin:0 0 11px;font-size:13px;color:var(--muted)}
+      .notify-popup .notify-actions{display:flex;justify-content:flex-end;gap:8px}
+      .notify-btn{background:var(--orange);color:#fff;border:none;border-radius:10px;padding:8px 14px;font:800 13px 'DM Sans',sans-serif}
+      .notify-btn:hover{background:#e8690a}
+      .notify-close{position:absolute;top:8px;right:10px;background:transparent;border:none;font-size:22px;line-height:1;color:var(--muted);padding:0 4px}
+      .notify-close:hover{color:var(--ink)}
     </style>
     <script src="session.js"></script>
+    <link rel="stylesheet" href="navigation.css">
+    <script src="navigation.js" defer></script>
   </head>
   <body>
     <header><div class="nav"><a class="brand" href="index.html"><span class="mark" aria-hidden="true">◒</span><span>Poupe<b>Fruti</b></span></a><a class="home-link" href="index.html">← Voltar à home</a></div></header>
@@ -83,6 +96,7 @@
         </section>
         <section class="card" id="validar"><h2>Validar retirada</h2><p class="sub">Informe o código apresentado pelo comprador para confirmar a retirada.</p><form class="pickup-form"><label class="field">Código de retirada<input type="text" placeholder="PF-…" autocomplete="off"></label><button class="primary" type="submit" disabled>Confirmar retirada</button></form><p id="pickup-feedback" class="hint" role="status"></p></section>
       </div>
+      <div id="notify-container" role="region" aria-label="Notificações de pedidos pagos" aria-live="polite"></div>
     </main>
     <script>
       const marketSelect = document.getElementById('market-select');
@@ -419,6 +433,11 @@
           load('orders', rows => {
             financeOrders = rows;
             renderFinance();
+            if (!notificationsReady) {
+              seedNotifiedOrders(rows);
+              notificationsReady = true;
+              startNotifications();
+            }
             orderList.replaceChildren();
             const filtered = filterOrders(rows);
             if (!filtered.length) { orderList.textContent = 'Nenhum pedido encontrado.'; return; }
@@ -566,6 +585,102 @@
         return String(value ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
       }
 
+      /* Notificações de novos pedidos pagos — apenas enquanto o painel está aberto. */
+      const notifyContainer = document.getElementById('notify-container');
+      const notifySoundEnabled = false; // som opcional, desativado por padrão
+      let notifyTimer = null;
+      let notifiedOrderIds = new Set();
+      let notificationsReady = false;
+
+      function notifyBeep() {
+        if (!notifySoundEnabled) return;
+        try {
+          const AudioContext = window.AudioContext || window.webkitAudioContext;
+          if (!AudioContext) return;
+          const ctx = new AudioContext();
+          const t = ctx.currentTime;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'square';
+          osc.frequency.setValueAtTime(900, t);
+          gain.gain.setValueAtTime(0.06, t);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(t);
+          osc.stop(t + 0.2);
+          ctx.close?.();
+        } catch {}
+      }
+
+      function seedNotifiedOrders(rows) {
+        for (const order of rows) {
+          if (order.status === 'confirmed') notifiedOrderIds.add(String(order.id));
+        }
+      }
+
+      function resetNotifications() {
+        notifiedOrderIds = new Set();
+        notificationsReady = false;
+        if (notifyTimer) {
+          clearInterval(notifyTimer);
+          notifyTimer = null;
+        }
+      }
+
+      function removeNotify(element) {
+        try { element.remove(); } catch {}
+      }
+
+      function showNotify(order) {
+        if (!order || order.status !== 'confirmed') return;
+        const id = String(order.id);
+        if (notifiedOrderIds.has(id)) return;
+        notifiedOrderIds.add(id);
+        notifyBeep();
+        while (notifyContainer.children.length >= 6) removeNotify(notifyContainer.firstElementChild);
+        const element = document.createElement('div');
+        element.className = 'notify-popup';
+        element.setAttribute('role', 'alert');
+        element.innerHTML = `
+          <button class="notify-close" aria-label="Fechar notificação" type="button">×</button>
+          <p class="notify-title">Novo pedido pago</p>
+          <p class="notify-qty">Pedido #${escapeHtml(String(order.id))} · ${Number(order.quantity)} ${Number(order.quantity) === 1 ? 'sacolão' : 'sacolões'} · ${money(order.total_amount)}</p>
+          <div class="notify-actions"><button class="notify-btn" type="button">Ver pedidos</button></div>
+        `;
+        const closeButton = element.querySelector('.notify-close');
+        const viewButton = element.querySelector('.notify-btn');
+        closeButton.addEventListener('click', () => removeNotify(element));
+        viewButton.addEventListener('click', () => {
+          removeNotify(element);
+          const section = document.getElementById('pedidos');
+          if (section) section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          const chip = document.querySelector('#pedidos .filter-chip[data-filter="pending_pickup"]');
+          if (chip) chip.click();
+        });
+        notifyContainer.appendChild(element);
+        setTimeout(() => removeNotify(element), 10000);
+      }
+
+      async function checkNewOrders() {
+        const id = marketSelect.value;
+        if (!id || !notificationsReady) return;
+        try {
+          const rows = await marketRequest('orders?market_id=' + encodeURIComponent(id));
+          if (Array.isArray(rows)) {
+            for (const order of rows) showNotify(order);
+          }
+        } catch (error) {
+          // Consulta de notificação falhou: não quebra o painel.
+          if (error instanceof Error) console.log('[Notificações] consulta falhou:', error.message);
+        }
+      }
+
+      function startNotifications() {
+        if (notifyTimer) clearInterval(notifyTimer);
+        checkNewOrders();
+        notifyTimer = setInterval(checkNewOrders, 15000);
+      }
+
       function goToLogin() {
         localStorage.removeItem(tokenKey);
         window.location.replace('login.html');
@@ -611,6 +726,7 @@
             feedback.textContent = '';
             pickupFeedback.textContent = '';
             pickupButton.disabled = !marketSelect.value;
+            resetNotifications();
             refreshDashboard();
           };
           marketSelect.addEventListener('change', showMarket);
