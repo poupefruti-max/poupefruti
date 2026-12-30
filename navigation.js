@@ -30,7 +30,14 @@
     };
     group('Explorar', [['Início', 'index.html'], ['Sacolões', 'index.html#sacoloes'], ['Como funciona', 'index.html#como-funciona']]);
     group('Comprador', [['Meus pedidos', 'pedidos.html']]);
-    group('Mercados', [['Para mercados', 'mercados.html'], ['Painel do mercado', 'painel.html']]);
+    group('Mercados', [['Para mercados', 'mercados.html']]);
+    // Painel do mercado: exclusivo de usuários vinculados a mercados aprovados e ativos.
+    // O link fica oculto por padrão e só aparece após a confirmação da API.
+    const panelLink = document.createElement('a');
+    panelLink.textContent = 'Painel do mercado';
+    panelLink.href = 'painel.html';
+    panelLink.style.display = 'none';
+    sidebar.append(panelLink);
     group('Conta', [['Entrar', 'login.html'], ['Cadastrar', 'cadastro.html']]);
     const panelSections = current === 'painel.html' && document.querySelector('.shell > .sidebar');
     if (panelSections) sidebar.append(panelSections);
@@ -69,6 +76,31 @@
     matchMedia('(min-width: 1051px)').addEventListener('change', event => {
       if (event.matches) setOpen(false, false);
     });
+    // Consulta a API uma vez por página: mostra o link do painel apenas para
+    // quem tem pelo menos um mercado aprovado (is_verified) e ativo (is_active).
+    // Sem token, resposta inválida, erro de rede ou nenhum mercado aprovado,
+    // o link permanece oculto.
+    async function checkPanelAccess() {
+      try {
+        const token = localStorage.getItem('poupefruti_token');
+        if (!token) return;
+        const response = await fetch('https://poupefruti2.onrender.com/api/market/me', {
+          headers: { Authorization: 'Bearer ' + token }
+        });
+        if (!response.ok) return;
+        const markets = await response.json();
+        const allowed = Array.isArray(markets) &&
+          markets.some(market => market.is_verified === true && market.is_active === true);
+        if (allowed) {
+          panelLink.style.display = '';
+          if (current === 'painel.html') panelLink.setAttribute('aria-current', 'page');
+        }
+      } catch {
+        // API indisponível: mantém o link oculto.
+      }
+    }
+    checkPanelAccess();
+
     document.body.prepend(toggle, sidebar, backdrop);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mountNavigation);

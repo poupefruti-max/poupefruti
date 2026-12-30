@@ -696,9 +696,13 @@
           const markets = await response.json();
           if (!Array.isArray(markets)) throw new Error('Resposta inválida da API.');
           marketSelect.replaceChildren();
-          if (markets.length === 0) {
-            marketSelect.add(new Option('Nenhum mercado vinculado', ''));
-            marketStatus.textContent = 'Sua conta ainda não está vinculada a um mercado.';
+          // Painel exclusivo de usuários vinculados a mercados aprovados e ativos:
+          // sem nenhum mercado vinculado, volta para a home; com mercado ainda não
+          // aprovado/inativo, vai para mercados.html, onde o status de aprovação já é exibido.
+          const hasApprovedMarket = markets.some(market => market.is_verified === true && market.is_active === true);
+          if (!hasApprovedMarket) {
+            const target = markets.length === 0 ? 'index.html' : 'mercados.html';
+            window.location.replace(window.PFSession ? PFSession.withToken(target) : target);
             return;
           }
           for (const market of markets) {
