@@ -24,6 +24,10 @@ button:not(:disabled):hover{ filter: brightness(1.08); }
     @media(max-width:1000px){.links{gap:16px}.hero-inner{grid-template-columns:1fr}.hero-photo{height:340px;border-radius:22px}.benefits{gap:12px}.steps{grid-template-columns:repeat(2,1fr)}.partner{grid-column:span 2}.nav-right{gap:10px}.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
     @media(max-width:760px){.wrap{width:min(calc(100% - 30px),560px)}header{height:62px}.brand{font-size:24px}.links{display:none}.nav-right .location{display:none}.login{padding:10px 15px}.account-actions{gap:7px}.user-email{max-width:92px;font-size:11px}.logout{padding:8px 10px;font-size:12px}.signup-link{font-size:12px}.hero{padding:28px 0 22px}.hero-inner{grid-template-columns:1fr}.hero-copy{padding:5px 0}.hero-photo{height:260px;border-radius:22px}.pickup{top:15px;right:10px}.saved{left:10px;bottom:12px}h1{font-size:clamp(43px,12vw,60px)}.searchbar{height:auto;border-radius:18px;flex-wrap:wrap;padding:8px}.searchbar input{height:40px}.searchbar .primary{width:100%;height:43px}.select-location{font-size:13px}.benefits{display:grid;grid-template-columns:1fr 1fr}.section-head{align-items:start}.section-head h2{font-size:21px}.section-head p{font-size:12px}.see-all{font-size:12px;white-space:nowrap}.filters{gap:7px}.chip{font-size:12px;padding:7px 11px}.sort{margin:0}.cards{grid-template-columns:1fr}.card-photo{height:165px}.steps{grid-template-columns:1fr 1fr}.partner{grid-column:span 2}.footer-inner{flex-wrap:wrap;gap:10px;justify-content:center;text-align:center}.footer-inner>span{width:100%}.footer-links{gap:12px;font-size:11px}}
     @media(max-width:420px){.wrap{width:calc(100% - 24px)}.brand{font-size:22px}.login{font-size:13px;padding:9px 12px}.account-actions{gap:5px}.user-email{max-width:72px}.logout{padding:8px}.hero{padding-top:22px}.eyebrow{font-size:12px}h1{letter-spacing:-1.8px}.benefits{grid-template-columns:1fr}.select-location{padding:0 9px}.search-icon{padding-left:6px}.section-head{display:block}.see-all{display:inline-block;padding:7px 0}.card-content{padding:10px}.merchant-row h3{font-size:15px}.merchant-row{align-items:flex-start}.distance{font-size:11px}.price strong{font-size:18px}.reserve{padding:8px 12px}.partner{padding:8px}.partner-cta{font-size:10px;padding:7px 9px}}
+    .market-rating{display:inline-flex;align-items:center;gap:3px;color:#188b37;font-size:12px;font-weight:800;white-space:nowrap;flex:0 0 auto}
+    .market-rating .star{font-size:14px;line-height:1}
+    .market-rating small{color:#5c6a5f;font-weight:700;font-size:11px}
+    .merchant-row{display:flex;align-items:center;justify-content:flex-start;gap:8px;flex-wrap:wrap}
     .my-orders{color:var(--green);font-size:14px;font-weight:700;padding:10px 2px;white-space:nowrap}
     @media(max-width:760px){.my-orders{font-size:11px}}
   </style>
@@ -112,6 +116,15 @@ button:not(:disabled):hover{ filter: brightness(1.08); }
         : null;
       const imageUrl = validImageUrl(offer.image_url);
       const marketName = escapeHtml(market.name || 'Mercado');
+      const reviewCount = Number(market.review_count);
+      const avgRating = Number(market.avg_rating);
+      const hasReviews = Number.isFinite(reviewCount) && reviewCount > 0 && Number.isFinite(avgRating) && avgRating > 0;
+      const ratingText = hasReviews
+        ? avgRating.toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })
+        : '';
+      const marketRating = hasReviews
+        ? `<span class="market-rating" role="img" title="Média de ${ratingText} de 5 em ${reviewCount} ${reviewCount === 1 ? 'avaliação' : 'avaliações'}" aria-label="Avaliação média: ${ratingText} de 5, ${reviewCount} ${reviewCount === 1 ? 'avaliação' : 'avaliações'}"><span class="star" aria-hidden="true">★</span><span aria-hidden="true">${ratingText} <small>(${reviewCount})</small></span></span>`
+        : '';
       const neighborhood = escapeHtml(market.neighborhood || '');
       const summary = escapeHtml(offer.contents_summary || offer.description || 'Conteúdo não informado.');
       const title = escapeHtml(offer.title || 'Sacolão');
@@ -133,7 +146,7 @@ button:not(:disabled):hover{ filter: brightness(1.08); }
           <button class="heart" type="button" aria-label="Favoritar">♡</button>
         </div>
         <div class="card-content">
-          <div class="merchant-row"><h3>${marketName}${market.is_verified ? ' <span class="verified" title="Mercado verificado" aria-label="Mercado verificado">✓</span>' : ''}</h3></div>
+          <div class="merchant-row"><h3>${marketName}${market.is_verified ? ' <span class="verified" title="Mercado verificado" aria-label="Mercado verificado">✓</span>' : ''}</h3>${marketRating}</div>
           ${marketArea ? `<p class="market-area">${marketArea}</p>` : ''}
           <p class="item-type">${title}</p>
           <p class="description">${summary}</p>

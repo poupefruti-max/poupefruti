@@ -14,9 +14,31 @@
 button:not(:disabled),[role="button"]:not([aria-disabled="true"]),a[href],.retry,.state-link{ cursor: pointer; }
 button:disabled,[aria-disabled="true"],[disabled]{ cursor: not-allowed; }
 .retry:not(:disabled):hover{ filter: brightness(1.08); }
-    main{padding:36px 0 55px}.page-heading{margin-bottom:20px}.page-heading h1{font:900 31px 'Nunito',sans-serif;color:var(--deep);margin:0}.page-heading p{font-size:14px;color:#657168;margin:5px 0 0}.state{padding:25px 20px;border:1px solid var(--line);border-radius:17px;background:#fff;text-align:center;color:#405447;line-height:1.6;box-shadow:var(--shadow)}.state[hidden],.orders[hidden]{display:none}.state h2{font:800 21px 'Nunito',sans-serif;color:var(--deep);margin:0 0 7px}.state p{font-size:14px;margin:0}.state-link{display:inline-block;margin-top:13px;color:var(--green);font-weight:800}.retry{margin-top:15px;border:0;border-radius:24px;padding:10px 19px;background:var(--green);color:#fff;font-weight:700}.orders{display:grid;gap:13px}.order-card{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:18px 20px;border:1px solid var(--line);border-radius:16px;background:white;box-shadow:0 5px 19px #17351b09;transition:transform .15s ease,box-shadow .15s ease}.order-card:hover{transform:translateY(-2px);box-shadow:var(--shadow)}.order-main{min-width:0}.order-title{font:800 18px 'Nunito',sans-serif;color:var(--deep);margin:0 0 4px}.order-market,.order-meta{font-size:13px;color:#626e65;margin:3px 0}.status-pill{display:inline-block;margin-top:8px;padding:5px 9px;border-radius:15px;background:#e8f4e3;color:#18752f;font-size:11px;font-weight:800}.order-total{text-align:right;white-space:nowrap}.order-total small{display:block;color:#717b73;font-size:11px}.order-total strong{font:900 20px 'Nunito',sans-serif;color:#17552a}.open-order{color:var(--green);font-size:19px;margin-left:8px}.back-home{display:inline-block;margin-top:22px;color:var(--green);font-size:13px;font-weight:800}
-    @media(max-width:650px){.wrap{width:calc(100% - 30px)}header{height:62px}.brand{font-size:24px}.nav-links{gap:9px;font-size:11px}.user-email{max-width:70px;font-size:11px}.logout{font-size:12px;padding:8px 10px}.nav-links .signup{display:none}main{padding-top:26px}.page-heading h1{font-size:28px}.order-card{padding:15px;gap:10px}.order-title{font-size:16px}.order-market,.order-meta{font-size:12px}.order-total strong{font-size:18px}.open-order{margin-left:3px}}
-    @media(max-width:390px){.wrap{width:calc(100% - 24px)}.brand{font-size:22px}.user-email{max-width:56px}.order-card{align-items:flex-start}.order-total strong{font-size:16px}}
+    main{padding:36px 0 55px}.page-heading{margin-bottom:20px}.page-heading h1{font:900 31px 'Nunito',sans-serif;color:var(--deep);margin:0}.page-heading p{font-size:14px;color:#657168;margin:5px 0 0}.state{padding:25px 20px;border:1px solid var(--line);border-radius:17px;background:#fff;text-align:center;color:#405447;line-height:1.6;box-shadow:var(--shadow)}.state[hidden],.orders[hidden]{display:none}.state h2{font:800 21px 'Nunito',sans-serif;color:var(--deep);margin:0 0 7px}.state p{font-size:14px;margin:0}.state-link{display:inline-block;margin-top:13px;color:var(--green);font-weight:800}.retry{margin-top:15px;border:0;border-radius:24px;padding:10px 19px;background:var(--green);color:#fff;font-weight:700}.orders{display:grid;gap:13px}.order-card{display:flex;flex-direction:column;gap:0;padding:18px 20px;border:1px solid var(--line);border-radius:16px;background:white;box-shadow:0 5px 19px #17351b09;transition:transform .15s ease,box-shadow .15s ease}.order-card:hover{transform:translateY(-2px);box-shadow:var(--shadow)}.order-card-main{display:flex;align-items:center;justify-content:space-between;gap:20px;min-width:0;color:inherit;text-decoration:none;border-radius:10px}.order-main{min-width:0}.order-title{font:800 18px 'Nunito',sans-serif;color:var(--deep);margin:0 0 4px}.order-market,.order-meta{font-size:13px;color:#626e65;margin:3px 0}.status-pill{display:inline-block;margin-top:8px;padding:5px 9px;border-radius:15px;background:#e8f4e3;color:#18752f;font-size:11px;font-weight:800}.order-total{text-align:right;white-space:nowrap}.order-total small{display:block;color:#717b73;font-size:11px}.order-total strong{font:900 20px 'Nunito',sans-serif;color:#17552a}.open-order{color:var(--green);font-size:19px;margin-left:8px}.back-home{display:inline-block;margin-top:22px;color:var(--green);font-size:13px;font-weight:800}
+    .order-card-main:focus-visible,.review-toggle:focus-visible,.review-star:focus-visible,.review-submit:focus-visible,.review-cancel:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+    .review-area{margin-top:14px;padding-top:14px;border-top:1px solid #edf1ea;display:flex;flex-direction:column;gap:10px;align-items:flex-start}
+    .review-summary{display:inline-flex;align-items:center;gap:5px;padding:7px 12px;border-radius:18px;background:#e8f4e3;color:#18752f;font-size:12px;font-weight:800;line-height:1.3}
+    .review-summary .review-stars{color:var(--green);font-size:15px;letter-spacing:1px;line-height:1}
+    .review-toggle{min-height:44px;padding:10px 18px;border:0;border-radius:24px;background:var(--orange);color:#fff;font-weight:800;font-size:13px}
+    .review-toggle:hover{filter:brightness(1.06)}
+    .review-form{width:100%;display:grid;gap:10px;padding:14px;border:1px solid #e2e9df;border-radius:14px;background:#f8fbf5}
+    .review-fieldset{border:0;padding:0;margin:0;min-width:0}
+    .review-fieldset legend,.review-textarea-label{display:block;font-size:13px;font-weight:800;color:var(--deep);margin:0 0 6px}
+    .review-stars-input{display:flex;gap:4px;flex-wrap:wrap}
+    .review-star{min-width:44px;min-height:44px;border:1px solid #d5e2d0;border-radius:12px;background:#fff;color:var(--green);font-size:25px;line-height:1;display:grid;place-items:center;padding:0}
+    .review-star[aria-pressed="true"]{background:#e8f4e3;border-color:var(--green)}
+    .review-star:hover:not(:disabled){background:#eff7eb}
+    .review-textarea{width:100%;min-height:82px;resize:vertical;border:1px solid #d5e0d2;border-radius:11px;padding:10px 11px;font:inherit;font-size:14px;color:var(--ink);background:#fff}
+    .review-textarea:focus{outline:3px solid #f579164d;outline-offset:1px;border-color:var(--orange)}
+    .review-counter{display:block;text-align:right;margin-top:4px;font-size:11px;color:var(--muted)}
+    .review-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+    .review-submit{min-height:44px;padding:10px 18px;border:0;border-radius:24px;background:var(--green);color:#fff;font-weight:800;font-size:13px}
+    .review-submit:disabled,.review-cancel:disabled,.review-toggle:disabled,.review-star:disabled{opacity:.65;cursor:not-allowed}
+    .review-cancel{min-height:44px;padding:10px 16px;border:1px solid #cdddca;border-radius:24px;background:#fff;color:#246134;font-weight:700;font-size:13px}
+    .review-message{margin:0;font-size:13px;line-height:1.45;color:#8a3b18}
+    .review-message:empty{display:none}
+    @media(max-width:650px){.wrap{width:calc(100% - 30px)}header{height:62px}.brand{font-size:24px}.nav-links{gap:9px;font-size:11px}.user-email{max-width:70px;font-size:11px}.logout{font-size:12px;padding:8px 10px}.nav-links .signup{display:none}main{padding-top:26px}.page-heading h1{font-size:28px}.order-card{padding:15px}.order-card-main{gap:10px}.order-title{font-size:16px}.order-market,.order-meta{font-size:12px}.order-total strong{font-size:18px}.open-order{margin-left:3px}}
+    @media(max-width:390px){.wrap{width:calc(100% - 24px)}.brand{font-size:22px}.user-email{max-width:56px}.order-card-main{align-items:flex-start}.order-total strong{font-size:16px}}
   </style>
   <script src="session.js"></script>
   <link rel="stylesheet" href="navigation.css">
@@ -90,11 +112,192 @@ button:disabled,[aria-disabled="true"],[disabled]{ cursor: not-allowed; }
       }
     }
 
+    function starsText(rating) {
+      const value = Math.max(1, Math.min(5, Math.round(Number(rating) || 0)));
+      return '★'.repeat(value) + '☆'.repeat(5 - value);
+    }
+
+    function renderReviewArea(container, order) {
+      container.replaceChildren();
+      if (order.review && Number(order.review.rating) >= 1) {
+        const rating = Math.max(1, Math.min(5, Math.round(Number(order.review.rating))));
+        const badge = document.createElement('span');
+        badge.className = 'review-summary';
+        badge.title = `Avaliado com ${rating} de 5 estrelas`;
+        badge.append(document.createTextNode('Avaliado · '));
+        const stars = document.createElement('span');
+        stars.className = 'review-stars';
+        stars.setAttribute('role', 'img');
+        stars.setAttribute('aria-label', `Nota ${rating} de 5`);
+        stars.textContent = starsText(rating);
+        badge.append(stars);
+        container.append(badge);
+        return;
+      }
+      const toggle = document.createElement('button');
+      toggle.type = 'button';
+      toggle.className = 'review-toggle';
+      toggle.textContent = 'Avaliar';
+      toggle.addEventListener('click', () => renderReviewForm(container, order));
+      container.append(toggle);
+    }
+
+    function renderReviewForm(container, order) {
+      container.replaceChildren();
+      let selectedRating = 0;
+      let submitting = false;
+
+      const form = document.createElement('form');
+      form.className = 'review-form';
+      form.noValidate = true;
+
+      const fieldset = document.createElement('fieldset');
+      fieldset.className = 'review-fieldset';
+      const legend = document.createElement('legend');
+      legend.textContent = 'Nota (obrigatória)';
+      const starsInput = document.createElement('div');
+      starsInput.className = 'review-stars-input';
+      starsInput.setAttribute('role', 'group');
+      starsInput.setAttribute('aria-label', 'Escolha uma nota de 1 a 5 estrelas');
+      const starButtons = [];
+      for (let value = 1; value <= 5; value += 1) {
+        const star = document.createElement('button');
+        star.type = 'button';
+        star.className = 'review-star';
+        star.dataset.rating = String(value);
+        star.textContent = '☆';
+        star.setAttribute('aria-label', value === 1 ? '1 estrela' : `${value} estrelas`);
+        star.setAttribute('aria-pressed', 'false');
+        star.addEventListener('click', () => {
+          if (submitting) return;
+          selectedRating = value;
+          starButtons.forEach((button, index) => {
+            const filled = index + 1 <= selectedRating;
+            button.textContent = filled ? '★' : '☆';
+            button.setAttribute('aria-pressed', index + 1 === selectedRating ? 'true' : 'false');
+          });
+          message.textContent = '';
+        });
+        starButtons.push(star);
+        starsInput.append(star);
+      }
+      fieldset.append(legend, starsInput);
+
+      const textareaId = `review-comment-${order.id}`;
+      const commentLabel = document.createElement('label');
+      commentLabel.className = 'review-textarea-label';
+      commentLabel.htmlFor = textareaId;
+      commentLabel.textContent = 'Comentário (opcional)';
+      const textarea = document.createElement('textarea');
+      textarea.id = textareaId;
+      textarea.className = 'review-textarea';
+      textarea.maxLength = 280;
+      textarea.rows = 3;
+      textarea.placeholder = 'Conte como foi a retirada no mercado…';
+      const counter = document.createElement('span');
+      counter.className = 'review-counter';
+      counter.textContent = '0/280';
+      textarea.addEventListener('input', () => {
+        counter.textContent = `${textarea.value.length}/280`;
+      });
+
+      const actions = document.createElement('div');
+      actions.className = 'review-actions';
+      const submit = document.createElement('button');
+      submit.type = 'submit';
+      submit.className = 'review-submit';
+      submit.textContent = 'Enviar avaliação';
+      const cancel = document.createElement('button');
+      cancel.type = 'button';
+      cancel.className = 'review-cancel';
+      cancel.textContent = 'Cancelar';
+      actions.append(submit, cancel);
+
+      const message = document.createElement('p');
+      message.className = 'review-message';
+      message.setAttribute('role', 'status');
+      message.setAttribute('aria-live', 'polite');
+
+      const setBusy = busy => {
+        submitting = busy;
+        submit.disabled = busy;
+        cancel.disabled = busy;
+        textarea.disabled = busy;
+        starButtons.forEach(button => { button.disabled = busy; });
+        submit.textContent = busy ? 'Enviando…' : 'Enviar avaliação';
+      };
+
+      cancel.addEventListener('click', () => {
+        if (!submitting) renderReviewArea(container, order);
+      });
+
+      form.addEventListener('submit', async event => {
+        event.preventDefault();
+        if (submitting) return;
+        if (selectedRating < 1) {
+          message.textContent = 'Escolha uma nota de 1 a 5 estrelas.';
+          starButtons[0]?.focus();
+          return;
+        }
+        const token = localStorage.getItem(tokenKey);
+        if (!token) {
+          renderSignedOut();
+          message.textContent = 'Entre na sua conta para avaliar este pedido.';
+          return;
+        }
+        setBusy(true);
+        message.textContent = '';
+        try {
+          const response = await fetch(`${API_BASE}/orders/${encodeURIComponent(order.id)}/review`, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              Authorization: `Bearer ${token}`
+            },
+            body: JSON.stringify({
+              rating: selectedRating,
+              comment: textarea.value.trim()
+            })
+          });
+          const result = await response.json().catch(() => ({}));
+          if (response.status === 401) {
+            localStorage.removeItem(tokenKey);
+            renderSignedOut();
+            throw new Error('Sua sessão expirou. Entre novamente para avaliar este pedido.');
+          }
+          if (response.status === 409) {
+            // Outra aba/dispositivo já avaliou: recarrega para exibir o estado "Avaliado".
+            await loadOrders();
+            return;
+          }
+          if (!response.ok) {
+            throw new Error(result.error || 'Não foi possível enviar sua avaliação.');
+          }
+          if (!result || !Number(result.rating)) {
+            throw new Error('A API não retornou a avaliação criada.');
+          }
+          order.review = result;
+          renderReviewArea(container, order);
+        } catch (error) {
+          message.textContent = error instanceof TypeError
+            ? 'Não foi possível conectar à API. Verifique se ela está ligada e tente novamente.'
+            : error.message;
+          setBusy(false);
+        }
+      });
+
+      form.append(fieldset, commentLabel, textarea, counter, actions, message);
+      container.append(form);
+      starButtons[0]?.focus();
+    }
+
     function renderOrder(order) {
       const offer = order.offer || {};
       const market = order.market || {};
+      const card = document.createElement('article');
+      card.className = 'order-card';
       const link = document.createElement('a');
-      link.className = 'order-card';
+      link.className = 'order-card-main';
       const targetPage = order.status === 'pending_payment' ? 'pagamento.html' : 'pedido.html';
       link.href = `${targetPage}?id=${encodeURIComponent(order.id)}`;
       const main = document.createElement('div');
@@ -113,6 +316,7 @@ button:disabled,[aria-disabled="true"],[disabled]{ cursor: not-allowed; }
       const statusLabels = {
         pending_payment: 'Aguardando pagamento',
         confirmed: 'Confirmado',
+        picked_up: 'Retirado',
         expired: 'Expirado',
         cancelled: 'Cancelado'
       };
@@ -130,7 +334,14 @@ button:disabled,[aria-disabled="true"],[disabled]{ cursor: not-allowed; }
       arrow.setAttribute('aria-hidden', 'true');
       arrow.textContent = '→';
       link.append(main, amount, arrow);
-      return link;
+      card.append(link);
+      if (order.status === 'picked_up') {
+        const reviewArea = document.createElement('div');
+        reviewArea.className = 'review-area';
+        card.append(reviewArea);
+        renderReviewArea(reviewArea, order);
+      }
+      return card;
     }
 
     async function loadOrders() {

@@ -20,6 +20,19 @@ button:disabled,[aria-disabled="true"],[disabled]{ cursor: not-allowed; }
     @media(max-width:900px){.links{gap:15px}.nav-right{gap:10px}.detail-layout{grid-template-columns:minmax(0,1.2fr) minmax(285px,.8fr);gap:18px}.offer-photo{height:330px}.reserve-card{padding:20px}}
     @media(max-width:700px){.wrap{width:calc(100% - 30px)}header{height:62px}.brand{font-size:24px}.links{display:none}.location{display:none}.nav-right{gap:8px}.login{padding:10px 14px;font-size:13px}.account-actions{gap:7px}.signup-link{font-size:12px}.user-email{max-width:90px;font-size:11px}.logout{font-size:12px;padding:8px 10px}main{padding-top:19px}.breadcrumb{font-size:12px;margin-bottom:15px}.detail-layout{grid-template-columns:1fr;gap:18px}.offer-photo{height:clamp(230px,62vw,360px);border-radius:17px}.market-block{margin-top:15px;padding:16px}.market-heading{font-size:19px}.offer-copy{padding-top:20px}.offer-title{font-size:29px}.contents-card{padding:18px}.reserve-card{position:static;padding:21px}.reserve-card h2{font-size:21px}}
     @media(max-width:390px){.wrap{width:calc(100% - 24px)}.brand{font-size:22px}.user-email{max-width:68px}.logout{padding:8px}.offer-photo{height:225px}.price-current{font-size:28px}}
+    .market-reviews{margin-top:16px;padding-top:15px;border-top:1px solid var(--line)}
+    .reviews-title{font:800 17px 'Nunito',sans-serif;color:var(--deep);margin:0 0 8px}
+    .market-rating-line{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:0 0 12px;color:#526057;font-size:13px;font-weight:700}
+    .market-rating-line[hidden]{display:none}
+    .market-rating-line .rating-stars,.review-stars{color:var(--green);font-size:16px;letter-spacing:1px;line-height:1}
+    .market-rating-line strong{font:900 18px 'Nunito',sans-serif;color:var(--green)}
+    .reviews-list{display:grid;gap:10px}
+    .reviews-empty,.reviews-loading,.reviews-error{margin:0;padding:13px 14px;border:1px dashed #d9e4d5;border-radius:12px;background:#f7faf4;color:#5a685d;font-size:13px;line-height:1.5}
+    .reviews-error{color:#8a3b18;border-color:#efcfb8;background:#fff7ef}
+    .review-item{padding:12px 14px;border:1px solid #e5ebe2;border-radius:12px;background:#fbfdf9}
+    .review-header{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+    .review-date{font-size:12px;color:#68736b}
+    .review-comment{margin:7px 0 0;color:#334238;font-size:14px;line-height:1.55;white-space:pre-line;overflow-wrap:anywhere}
     .my-orders{color:var(--green);font-size:14px;font-weight:700;padding:10px 2px;white-space:nowrap}
     @media(max-width:700px){.my-orders{font-size:11px}}
     footer{background:#064b20;color:white;padding:13px 0;font-size:13px}.footer-inner{display:flex;justify-content:space-between;align-items:center;gap:15px}.footer-brand{font-size:22px;color:white}.footer-links{display:flex;gap:18px}
@@ -41,7 +54,9 @@ button:disabled,[aria-disabled="true"],[disabled]{ cursor: not-allowed; }
     <section class="detail-layout" id="detail-layout" hidden>
       <div class="detail-main">
         <div class="offer-photo" id="offer-photo"></div>
-        <section class="market-block" aria-labelledby="market-name"><h2 class="market-heading" id="market-name"></h2><p class="market-location" id="market-location"></p><p class="market-address" id="market-address"></p><p class="market-phone" id="market-phone"></p></section>
+        <section class="market-block" aria-labelledby="market-name"><h2 class="market-heading" id="market-name"></h2><p class="market-location" id="market-location"></p><p class="market-address" id="market-address"></p><p class="market-phone" id="market-phone"></p>
+          <section class="market-reviews" aria-labelledby="market-reviews-title"><h3 class="reviews-title" id="market-reviews-title">Avaliações do mercado</h3><p class="market-rating-line" id="market-rating-line" hidden></p><div class="reviews-list" id="market-reviews-list" role="status" aria-live="polite"></div></section>
+        </section>
         <section class="offer-copy"><h1 class="offer-title" id="offer-title"></h1><p class="offer-description" id="offer-description"></p><div class="pickup-window" id="pickup-window"></div></section>
         <section class="contents-card"><h2>O que vem no sacolão</h2><p class="contents-summary" id="contents-summary"></p><p class="contents-note">O conteúdo pode variar conforme o estoque do mercado. Os produtos ainda estão bons para consumo e foram selecionados para evitar desperdício.</p></section>
       </div>
@@ -73,6 +88,7 @@ button:disabled,[aria-disabled="true"],[disabled]{ cursor: not-allowed; }
     let currentPrice = 0;
     let availableQuantity = 0;
     let reservationAllowed = false;
+    let reviewsRequest = 0;
 
     function escapeHtml(value) {
       return String(value ?? '').replace(/[&<>"']/g, character => ({
@@ -242,6 +258,110 @@ button:disabled,[aria-disabled="true"],[disabled]{ cursor: not-allowed; }
         : 'A reserva está desabilitada enquanto esta oferta não puder ser retirada.';
     }
 
+    function starsText(rating) {
+      const value = Math.max(1, Math.min(5, Math.round(Number(rating) || 0)));
+      return '★'.repeat(value) + '☆'.repeat(5 - value);
+    }
+
+    function formatReviewDate(value) {
+      const date = parseDate(value);
+      if (!date) return 'Data indisponível';
+      return new Intl.DateTimeFormat('pt-BR', {
+        timeZone: 'America/Sao_Paulo', day: '2-digit', month: '2-digit', year: 'numeric'
+      }).format(date);
+    }
+
+    function updateMarketRatingSummary(avgRating, reviewCount) {
+      const line = document.getElementById('market-rating-line');
+      const count = Number(reviewCount);
+      const average = Number(avgRating);
+      if (!Number.isFinite(count) || count <= 0 || !Number.isFinite(average)) {
+        line.hidden = true;
+        line.replaceChildren();
+        return;
+      }
+      const averageText = average.toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+      const countText = `${count} ${count === 1 ? 'avaliação' : 'avaliações'}`;
+      line.replaceChildren();
+      const stars = document.createElement('span');
+      stars.className = 'rating-stars';
+      stars.setAttribute('aria-hidden', 'true');
+      stars.textContent = starsText(average);
+      const value = document.createElement('strong');
+      value.textContent = averageText;
+      const detail = document.createElement('span');
+      detail.textContent = `de 5 · ${countText}`;
+      line.append(stars, value, detail);
+      line.hidden = false;
+    }
+
+    function renderMarketReviews(reviews) {
+      const list = document.getElementById('market-reviews-list');
+      list.replaceChildren();
+      if (!Array.isArray(reviews) || reviews.length === 0) {
+        const empty = document.createElement('p');
+        empty.className = 'reviews-empty';
+        empty.textContent = 'Ainda sem avaliações para este mercado.';
+        list.append(empty);
+        return;
+      }
+      reviews.forEach(review => {
+        const item = document.createElement('article');
+        item.className = 'review-item';
+        const header = document.createElement('div');
+        header.className = 'review-header';
+        const rating = Math.max(1, Math.min(5, Math.round(Number(review.rating) || 0)));
+        const stars = document.createElement('span');
+        stars.className = 'review-stars';
+        stars.setAttribute('role', 'img');
+        stars.setAttribute('aria-label', `Nota ${rating} de 5`);
+        stars.textContent = starsText(rating);
+        const date = document.createElement('span');
+        date.className = 'review-date';
+        date.textContent = formatReviewDate(review.created_at);
+        header.append(stars, date);
+        item.append(header);
+        if (typeof review.comment === 'string' && review.comment.trim()) {
+          const comment = document.createElement('p');
+          comment.className = 'review-comment';
+          comment.textContent = review.comment;
+          item.append(comment);
+        }
+        list.append(item);
+      });
+    }
+
+    async function loadMarketReviews(marketId) {
+      const requestId = ++reviewsRequest;
+      const list = document.getElementById('market-reviews-list');
+      if (!marketId) {
+        updateMarketRatingSummary(null, 0);
+        renderMarketReviews([]);
+        return;
+      }
+      list.replaceChildren();
+      const loading = document.createElement('p');
+      loading.className = 'reviews-loading';
+      loading.textContent = 'Carregando avaliações…';
+      list.append(loading);
+      try {
+        const response = await fetch(`${API_BASE}/markets/${encodeURIComponent(marketId)}/reviews`);
+        if (!response.ok) throw new Error('Não foi possível carregar as avaliações.');
+        const result = await response.json();
+        if (requestId !== reviewsRequest) return;
+        updateMarketRatingSummary(result.avg_rating, result.review_count);
+        renderMarketReviews(result.reviews);
+      } catch {
+        if (requestId !== reviewsRequest) return;
+        updateMarketRatingSummary(null, 0);
+        list.replaceChildren();
+        const error = document.createElement('p');
+        error.className = 'reviews-error';
+        error.textContent = 'Não foi possível carregar as avaliações agora.';
+        list.append(error);
+      }
+    }
+
     function renderOffer(offer, user) {
       currentOffer = offer;
       currentPrice = Number(offer.price);
@@ -289,6 +409,7 @@ button:disabled,[aria-disabled="true"],[disabled]{ cursor: not-allowed; }
       document.getElementById('market-address').textContent = market.address ? `Endereço para retirada: ${market.address}` : 'Endereço de retirada não informado.';
       const phoneElement = document.getElementById('market-phone');
       phoneElement.textContent = market.phone ? `Telefone: ${market.phone}` : '';
+      updateMarketRatingSummary(market.avg_rating, market.review_count);
       document.getElementById('offer-title').textContent = offer.title || 'Sacolão';
       document.getElementById('breadcrumb-title').textContent = offer.title || 'Sacolão';
       document.getElementById('offer-description').textContent = offer.description || '';
@@ -394,6 +515,7 @@ button:disabled,[aria-disabled="true"],[disabled]{ cursor: not-allowed; }
         const offer = await response.json();
         if (!offer || typeof offer !== 'object' || !offer.market) throw new Error('A resposta da API está incompleta.');
         renderOffer(offer, user);
+        loadMarketReviews(offer.market.id);
       } catch {
         showState('Não foi possível carregar este sacolão', 'Verifique se a API está ligada e tente novamente.', true);
       }
