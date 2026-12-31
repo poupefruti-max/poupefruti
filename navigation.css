@@ -14,6 +14,27 @@ body.pf-navigation-layout { padding-left: 220px; }
 .pf-sidebar-logout:hover { background: #fff4e6; color: #e8690a; }
 .pf-menu-toggle, .pf-menu-close, .pf-menu-backdrop { display: none; }
 .pf-navigation-layout .shell { grid-template-columns: minmax(0, 1fr); }
+/* Topbar do painel do mercado (somente painel.html). Fica no fluxo da página. */
+body.pf-topbar-layout { padding-left: 0; }
+.pf-topbar { position: static; width: 100%; background: #fff; border-bottom: 1px solid #e3e9e0; box-shadow: 0 4px 16px #14301908; color: #23452c; font-family: 'DM Sans', sans-serif; }
+.pf-topbar * { box-sizing: border-box; }
+.pf-topbar-inner { width: min(1440px, calc(100% - 48px)); margin: 0 auto; padding: 10px 0 9px; display: grid; gap: 7px; }
+.pf-topbar-row { display: flex; align-items: center; flex-wrap: wrap; gap: 4px; min-width: 0; }
+.pf-topbar-link, .pf-topbar-account-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 10px 14px; border-radius: 999px; border: 0; background: transparent; color: #34483a; font: inherit; font-size: 14px; font-weight: 700; line-height: 1.2; text-decoration: none; white-space: nowrap; cursor: pointer; }
+.pf-topbar-link:hover, .pf-topbar-account-btn:hover { background: #eaf5e5; color: #176b2d; }
+.pf-topbar-link[aria-current='page'] { background: #eaf5e5; color: #176b2d; }
+.pf-topbar a:focus-visible, .pf-topbar button:focus-visible { outline: 3px solid #f57916; outline-offset: 2px; }
+.pf-topbar-account { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 3px; margin-left: 6px; padding-left: 10px; border-left: 1px solid #e3e9e0; }
+.pf-topbar-label { padding: 0 4px; color: #647168; font-size: 11px; font-weight: 800; letter-spacing: .07em; text-transform: uppercase; }
+.pf-topbar-account-btn { color: #176b2d; }
+.pf-topbar-logout { color: #f57916; }
+.pf-topbar-logout:hover { background: #fff4e6; color: #e8690a; }
+.pf-topbar-sections { display: flex; align-items: center; flex-wrap: wrap; gap: 4px; min-width: 0; padding-top: 7px; border-top: 1px solid #edf2ea; }
+.pf-topbar-sections h2 { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+.pf-topbar-sections a { display: inline-flex; align-items: center; min-height: 44px; padding: 10px 14px; border-radius: 999px; color: #405448; font-size: 14px; font-weight: 700; line-height: 1.2; text-decoration: none; white-space: nowrap; }
+.pf-topbar-sections a:hover { background: #eaf5e5; color: #176b2d; }
+.pf-topbar-sections a[aria-current] { background: #188b37; color: #fff; }
+.pf-topbar-hint { display: none; margin: 0; color: #647168; font-size: 11px; font-weight: 700; letter-spacing: .02em; }
 .pf-sidebar .sidebar { position: static; border: 0; box-shadow: none; padding: 0; background: transparent; display: block; }
 .pf-sidebar .sidebar h2 { margin: 18px 10px 7px; color: #647168; font: 800 11px 'DM Sans', sans-serif; text-transform: uppercase; letter-spacing: .07em; }
 .pf-sidebar .sidebar a:first-of-type:not([aria-current='page']) { background: transparent; color: #34483a; }
@@ -24,4 +45,15 @@ body.pf-navigation-layout { padding-left: 220px; }
   .pf-sidebar.is-open { visibility: visible; transform: translateX(0); }
   .pf-menu-close { display: block; margin: 0 0 8px auto; border: 0; background: transparent; color: #176b2d; font-weight: 800; cursor: pointer; }
   .pf-menu-backdrop.is-open { display: block; position: fixed; inset: 0; background: #10241780; border: 0; z-index: 999; }
+  .pf-topbar-inner { padding: 8px 0 10px; }
+  .pf-topbar-row, .pf-topbar-sections { flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden; -webkit-overflow-scrolling: touch; scrollbar-width: thin; scrollbar-color: #f57916 #eef3ea; padding-bottom: 4px; }
+  .pf-topbar-row::-webkit-scrollbar, .pf-topbar-sections::-webkit-scrollbar { height: 6px; }
+  .pf-topbar-row::-webkit-scrollbar-track, .pf-topbar-sections::-webkit-scrollbar-track { background: #eef3ea; border-radius: 999px; }
+  .pf-topbar-row::-webkit-scrollbar-thumb, .pf-topbar-sections::-webkit-scrollbar-thumb { background: #f57916; border-radius: 999px; }
+  .pf-topbar-link, .pf-topbar-account-btn, .pf-topbar-sections a { flex: 0 0 auto; }
+  .pf-topbar-account { flex: 0 0 auto; flex-wrap: nowrap; margin-left: 2px; padding-left: 8px; }
+  .pf-topbar-hint { display: block; padding: 0 2px; }
+}
+@media (max-width: 600px) {
+  .pf-topbar-inner { width: calc(100% - 28px); }
 }
