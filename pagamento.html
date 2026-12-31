@@ -24,7 +24,7 @@ button:disabled,[aria-disabled="true"],[disabled]{ cursor: not-allowed; }
   <script src="navigation.js" defer></script>
 </head>
 <body>
-  <header><div class="wrap nav"><a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true">◒</span><span>Poupe<b>Fruti</b></span></a><nav class="nav-links" id="account-actions"><a class="login" href="login.html">Entrar</a><a class="signup" href="cadastro.html">Cadastrar</a></nav></div></header>
+  <header><div class="wrap nav"><a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true">◒</span><span>Poupe<b>Fruti</b></span></a><nav class="pf-nav-links" aria-label="Navegação principal"></nav><nav class="nav-links pf-account" id="account-actions"></nav></div></header>
   <main class="wrap">
     <section class="state" id="state" role="status" aria-live="polite"><h1>Carregando reserva…</h1><p>Estamos preparando os detalhes do pagamento.</p></section>
     <section id="payment-layout" class="payment-layout" hidden>
@@ -55,32 +55,9 @@ button:disabled,[aria-disabled="true"],[disabled]{ cursor: not-allowed; }
       return new Intl.DateTimeFormat('pt-BR', { timeZone: 'America/Sao_Paulo', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false }).format(date);
     }
 
-    function renderSignedOut() {
-      document.getElementById('account-actions').innerHTML = '<a class="login" href="login.html">Entrar</a><a class="signup" href="cadastro.html">Cadastrar</a>';
-    }
-
-    function renderSignedIn(user) {
-      const actions = document.getElementById('account-actions');
-      actions.replaceChildren();
-      const myOrders = document.createElement('a');
-      myOrders.className = 'my-orders';
-      myOrders.href = 'pedidos.html';
-      myOrders.textContent = 'Meus pedidos';
-      const email = document.createElement('span');
-      email.className = 'user-email';
-      email.textContent = user.email;
-      email.title = user.email;
-      const logout = document.createElement('button');
-      logout.className = 'logout';
-      logout.type = 'button';
-      logout.textContent = 'Sair';
-      logout.addEventListener('click', () => {
-        localStorage.removeItem(tokenKey);
-        renderSignedOut();
-        showState('Entre para continuar', 'Faça login para consultar ou pagar esta reserva.', false, true);
-      });
-      actions.append(myOrders, email, logout);
-    }
+    // A conta é gerenciada centralizadamente por navigation.js dentro do único <header>.
+    function renderSignedOut() {}
+    function renderSignedIn() {}
 
     function showState(title, message, retry = false, needsLogin = false) {
       layout.hidden = true;
@@ -108,23 +85,9 @@ button:disabled,[aria-disabled="true"],[disabled]{ cursor: not-allowed; }
       }
     }
 
+    // A conta é gerenciada centralizadamente por navigation.js dentro do único <header>.
+    // syncHeader mantido apenas para compatibilidade; não modifica o header.
     async function syncHeader(token) {
-      try {
-        const response = await fetch(`${API_BASE}/auth/me`, { headers: { Authorization: `Bearer ${token}` } });
-        if (response.status === 401) {
-          localStorage.removeItem(tokenKey);
-          renderSignedOut();
-          return null;
-        }
-        if (!response.ok) return null;
-        const result = await response.json();
-        if (result.user?.email) {
-          renderSignedIn(result.user);
-          return result.user;
-        }
-      } catch {
-        return null;
-      }
       return null;
     }
 

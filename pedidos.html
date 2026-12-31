@@ -45,7 +45,7 @@ button:disabled,[aria-disabled="true"],[disabled]{ cursor: not-allowed; }
   <script src="navigation.js" defer></script>
 </head>
 <body>
-  <header><div class="wrap nav"><a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true">◒</span><span>Poupe<b>Fruti</b></span></a><nav class="nav-links" id="account-actions"><a class="login" href="login.html">Entrar</a><a class="signup" href="cadastro.html">Cadastrar</a></nav></div></header>
+  <header><div class="wrap nav"><a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true">◒</span><span>Poupe<b>Fruti</b></span></a><nav class="pf-nav-links" aria-label="Navegação principal"></nav><nav class="nav-links pf-account" id="account-actions"></nav></div></header>
   <main class="wrap"><div class="page-heading"><h1>Meus pedidos</h1><p>Acompanhe suas reservas e encontre os dados para retirada.</p></div><section class="state" id="state" role="status" aria-live="polite"><h2>Carregando seus pedidos…</h2><p>Estamos buscando suas reservas.</p></section><section class="orders" id="orders" aria-label="Lista de pedidos" hidden></section><a class="back-home" href="index.html">← Voltar para a home</a></main>
   <script>
     const API_BASE = 'https://poupefruti2.onrender.com/api';
@@ -58,32 +58,9 @@ button:disabled,[aria-disabled="true"],[disabled]{ cursor: not-allowed; }
       return Number.isFinite(amount) ? new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(amount) : 'Valor indisponível';
     }
 
-    function renderSignedOut() {
-      document.getElementById('account-actions').innerHTML = '<a class="login" href="login.html">Entrar</a><a class="signup" href="cadastro.html">Cadastrar</a>';
-    }
-
-    function renderSignedIn(user) {
-      const actions = document.getElementById('account-actions');
-      actions.replaceChildren();
-      const myOrders = document.createElement('a');
-      myOrders.className = 'my-orders';
-      myOrders.href = 'pedidos.html';
-      myOrders.textContent = 'Meus pedidos';
-      const email = document.createElement('span');
-      email.className = 'user-email';
-      email.textContent = user.email;
-      email.title = user.email;
-      const logout = document.createElement('button');
-      logout.className = 'logout';
-      logout.type = 'button';
-      logout.textContent = 'Sair';
-      logout.addEventListener('click', () => {
-        localStorage.removeItem(tokenKey);
-        renderSignedOut();
-        showState('Entre para ver seus pedidos', 'Faça login para consultar suas reservas.', false, true);
-      });
-      actions.append(myOrders, email, logout);
-    }
+    // A conta é gerenciada centralizadamente por navigation.js dentro do único <header>.
+    function renderSignedOut() {}
+    function renderSignedIn() {}
 
     function showState(title, message, retry = false, needsLogin = false) {
       ordersElement.hidden = true;
@@ -375,25 +352,6 @@ button:disabled,[aria-disabled="true"],[disabled]{ cursor: not-allowed; }
       }
     }
 
-    async function syncHeader() {
-      const token = localStorage.getItem(tokenKey);
-      if (!token) return;
-      try {
-        const response = await fetch(`${API_BASE}/auth/me`, { headers: { Authorization: `Bearer ${token}` } });
-        if (response.status === 401) {
-          localStorage.removeItem(tokenKey);
-          renderSignedOut();
-          return;
-        }
-        if (!response.ok) return;
-        const result = await response.json();
-        if (result.user?.email) renderSignedIn(result.user);
-      } catch {
-        // A lista mostra o estado da API; não há dados locais para apresentar.
-      }
-    }
-
-    syncHeader();
     loadOrders();
   </script>
 </body>

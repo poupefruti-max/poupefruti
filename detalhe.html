@@ -45,8 +45,8 @@ button:disabled,[aria-disabled="true"],[disabled]{ cursor: not-allowed; }
 <body>
   <header><div class="wrap nav">
     <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true">◒</span><span>Poupe<b>Fruti</b></span></a>
-    <nav class="links" aria-label="Navegação principal"><a href="index.html#inicio">Início</a><a href="index.html#sacoloes">Sacolões</a><a href="index.html#como-funciona">Como funciona</a><a href="index.html#parceiros">Para mercados</a></nav>
-    <div class="nav-right"><div class="location"><span class="pin">♦</span> São Paulo, SP <span>⌄</span></div><div class="account-actions" id="account-actions"><a class="login" href="login.html">♙ &nbsp;Entrar</a><a class="signup-link" href="cadastro.html">Cadastrar</a></div></div>
+    <nav class="links" aria-label="Navegação principal"></nav>
+    <div class="nav-right"><div class="location"><span class="pin">♦</span> São Paulo, SP <span>⌄</span></div><div class="account-actions" id="account-actions"></div></div>
   </div></header>
   <main class="wrap">
     <nav class="breadcrumb" aria-label="Caminho da página"><a href="index.html">Início</a><span class="crumb-separator">/</span><a href="index.html#sacoloes">Sacolões</a><span class="crumb-separator">/</span><span class="current" id="breadcrumb-title">Detalhe</span></nav>
@@ -468,32 +468,11 @@ button:disabled,[aria-disabled="true"],[disabled]{ cursor: not-allowed; }
       return null;
     }
 
-    function renderSignedIn(user) {
-      const actions = document.getElementById('account-actions');
-      actions.replaceChildren();
-      const myOrders = document.createElement('a');
-      myOrders.className = 'my-orders';
-      myOrders.href = 'pedidos.html';
-      myOrders.textContent = 'Meus pedidos';
-      const email = document.createElement('span');
-      email.className = 'user-email';
-      email.textContent = user.email;
-      email.title = user.email;
-      const logout = document.createElement('button');
-      logout.className = 'logout';
-      logout.type = 'button';
-      logout.textContent = 'Sair';
-      logout.addEventListener('click', () => {
-        localStorage.removeItem(tokenKey);
-        renderSignedOut();
-        if (currentOffer) renderReserveAction(null);
-      });
-      actions.append(myOrders, email, logout);
-    }
-
-    function renderSignedOut() {
-      document.getElementById('account-actions').innerHTML = '<a class="login" href="login.html">♙ &nbsp;Entrar</a><a class="signup-link" href="cadastro.html">Cadastrar</a>';
-    }
+    // A conta é gerenciada centralizadamente por navigation.js dentro do único <header>.
+    // Estas funções são mantidas como no-op para não quebrar chamadas existentes;
+    // a renderização real da conta é feita pelo navigation.js.
+    function renderSignedIn() {}
+    function renderSignedOut() {}
 
     async function loadOffer() {
       const userPromise = syncAuthHeader();

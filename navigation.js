@@ -3,7 +3,21 @@
   // Páginas restritas: ao desconectar, redirecionam para login.html.
   const RESTRICTED_PAGES = ['painel.html', 'pedidos.html', 'pedido.html', 'pagamento.html'];
 
-  // Seção ativa da topbar do painel (âncoras internas da página).
+  // Estado de autenticação compartilhado com as páginas (ex.: detalhe.html precisa do usuário).
+  let currentUser = null;
+  let isLoggedIn = false;
+  const authListeners = [];
+  function notifyAuth() {
+    authListeners.forEach(cb => { try { cb({ user: currentUser, isLoggedIn }); } catch {} });
+  }
+
+  window.PFNav = {
+    get user() { return currentUser; },
+    get isLoggedIn() { return isLoggedIn; },
+    onAuthChange(cb) { authListeners.push(cb); },
+  };
+
+  // Seção ativa do painel (scroll-spy nas âncoras internas do .sidebar).
   function setupSectionSpy(container) {
     if (!container) return;
     const links = Array.from(container.querySelectorAll('a[href^="#"]'));
@@ -61,114 +75,130 @@
     }
   }
 
+  // Retorna o elemento interno do header onde os containers de navegação devem ser inseridos.
+  function getHeaderInner(header) {
+    const inner = header.querySelector('.wrap, .nav, .container');
+    return inner || header;
+  }
+
+  // Encontra (ou cria) o container de links principais dentro do header existente.
+  function getLinksContainer(header) {
+    const existing = header.querySelector('nav.links, nav.pf-nav-links, [data-pf="nav-links"]');
+    if (existing) {
+      existing.classList.add('pf-nav-links');
+      existing.setAttribute('aria-label', 'Navegação principal');
+      return existing;
+    }
+    const el = document.createElement('nav');
+    el.className = 'pf-nav-links';
+    el.setAttribute('aria-label', 'Navegação principal');
+    const inner = getHeaderInner(header);
+    const brand = inner.querySelector('.brand');
+    if (brand) brand.insertAdjacentElement('afterend', el);
+    else inner.append(el);
+    return el;
+  }
+
+  // Encontra (ou cria) o container de conta dentro do header existente.
+  function getAccountContainer(header) {
+    const existing = header.querySelector('#account-actions, .account-actions, [data-pf="account"], .pf-account');
+    if (existing) {
+      existing.classList.add('pf-account');
+      existing.setAttribute('data-pf', 'account');
+      return existing;
+    }
+    const el = document.createElement('div');
+    el.className = 'pf-account';
+    el.setAttribute('data-pf', 'account');
+    const inner = getHeaderInner(header);
+    inner.append(el);
+    return el;
+  }
+
   async function mountNavigation() {
     const current = location.pathname.split('/').pop() || 'index.html';
-    document.body.classList.add('pf-topbar-layout');
+    const header = document.querySelector('body > header');
+    if (!header) return;
+
+    const linksContainer = getLinksContainer(header);
+    const accountContainer = getAccountContainer(header);
 
     const isCurrentPage = href =>
       href === current ||
       (current === 'detalhe.html' && href === 'index.html#sacoloes') ||
       (['pedido.html', 'pagamento.html'].includes(current) && href === 'pedidos.html');
 
-    // Topbar compartilhada: fica no fluxo, logo abaixo do cabeçalho de cada
-    // página, e rola junto com o conteúdo (não é fixa nem sticky).
-    const topbar = document.createElement('nav');
-    topbar.id = 'pf-topbar';
-    topbar.className = 'pf-topbar';
-    topbar.setAttribute('aria-label', 'Navegação do PoupeFruti');
-    const inner = document.createElement('div');
-    inner.className = 'pf-topbar-inner';
-    const globalRow = document.createElement('div');
-    globalRow.className = 'pf-topbar-row pf-topbar-global';
-
+    // Links globais (renderizados exatamente uma vez, dentro do header).
+    linksContainer.replaceChildren();
     const globalLinks = [
       ['Início', 'index.html'],
       ['Sacolões', 'index.html#sacoloes'],
       ['Como funciona', 'index.html#como-funciona'],
       ['Meus pedidos', 'pedidos.html'],
-      ['Para mercados', 'mercados.html']
+      ['Para mercados', 'mercados.html'],
     ];
     for (const [label, href] of globalLinks) {
       const link = document.createElement('a');
-      link.className = 'pf-topbar-link';
+      link.className = 'pf-nav-link';
       link.textContent = label;
       link.href = href;
       if (isCurrentPage(href)) link.setAttribute('aria-current', 'page');
-      globalRow.append(link);
+      linksContainer.append(link);
     }
 
-    // Painel do mercado: exclusivo de usuários vinculados a mercados aprovados e ativos.
-    // O link fica oculto por padrão e só aparece após a confirmação da API.
+    // Painel do mercado: oculto por padrão, aparece após confirmação da API.
     const panelLink = document.createElement('a');
-    panelLink.className = 'pf-topbar-link';
+    panelLink.className = 'pf-nav-link';
     panelLink.textContent = 'Painel do mercado';
     panelLink.href = 'painel.html';
     panelLink.style.display = 'none';
-    globalRow.append(panelLink);
+    linksContainer.append(panelLink);
 
-    // Conta: renderizado dinamicamente conforme o estado da sessão.
-    const contaContainer = document.createElement('div');
-    contaContainer.id = 'pf-account-links';
-    contaContainer.className = 'pf-topbar-account';
+    // Conta: renderizada dinamicamente dentro do header (exatamente uma vez).
+    accountContainer.replaceChildren();
     const contaTitle = document.createElement('span');
-    contaTitle.className = 'pf-topbar-label';
+    contaTitle.className = 'pf-account-label';
     contaTitle.textContent = 'Conta';
-    contaContainer.append(contaTitle);
-    globalRow.append(contaContainer);
-    inner.append(globalRow);
+    accountContainer.append(contaTitle);
 
-    // painel.html: aproveita o nav de seções existente como segunda linha.
-    const panelSections = document.querySelector('.shell > .sidebar');
-    if (panelSections) {
-      panelSections.className = 'pf-topbar-sections';
-      if (!panelSections.hasAttribute('aria-label')) panelSections.setAttribute('aria-label', 'Seções do painel');
-      inner.append(panelSections);
-      setupSectionSpy(panelSections);
-    }
-
-    const hint = document.createElement('p');
-    hint.className = 'pf-topbar-hint';
-    hint.setAttribute('aria-hidden', 'true');
-    hint.textContent = 'Deslize para ver mais →';
-    inner.append(hint);
-    topbar.append(inner);
-
-    const header = document.querySelector('body > header');
-    if (header) header.insertAdjacentElement('afterend', topbar);
-    else document.body.prepend(topbar);
-
-    function renderAccount(loggedIn) {
-      // Mantém apenas o título; remove links/botão antigos.
-      Array.from(contaContainer.children).forEach(child => {
-        if (child !== contaTitle) contaContainer.removeChild(child);
+    function renderAccount(loggedIn, user) {
+      Array.from(accountContainer.children).forEach(child => {
+        if (child !== contaTitle) accountContainer.removeChild(child);
       });
       if (loggedIn) {
+        const email = document.createElement('span');
+        email.className = 'pf-account-email';
+        email.textContent = user && user.email ? user.email : 'Minha conta';
+        email.title = user && user.email ? user.email : '';
         const btn = document.createElement('button');
         btn.type = 'button';
-        btn.className = 'pf-topbar-account-btn pf-topbar-logout';
-        btn.textContent = 'Desconectar';
+        btn.className = 'pf-account-logout';
+        btn.textContent = 'Sair';
         btn.addEventListener('click', handleLogout);
-        contaContainer.append(btn);
+        accountContainer.append(email, btn);
       } else {
         const loginLink = document.createElement('a');
-        loginLink.className = 'pf-topbar-account-btn';
+        loginLink.className = 'pf-account-btn';
         loginLink.textContent = 'Entrar';
         loginLink.href = 'login.html';
         if (current === 'login.html') loginLink.setAttribute('aria-current', 'page');
-        contaContainer.append(loginLink);
+        accountContainer.append(loginLink);
         const cadastroLink = document.createElement('a');
-        cadastroLink.className = 'pf-topbar-account-btn';
+        cadastroLink.className = 'pf-account-btn';
         cadastroLink.textContent = 'Cadastrar';
         cadastroLink.href = 'cadastro.html';
         if (current === 'cadastro.html') cadastroLink.setAttribute('aria-current', 'page');
-        contaContainer.append(cadastroLink);
+        accountContainer.append(cadastroLink);
       }
     }
 
     function handleLogout() {
       localStorage.removeItem(TOKEN_KEY);
-      renderAccount(false);
+      currentUser = null;
+      isLoggedIn = false;
+      renderAccount(false, null);
       panelLink.style.display = 'none';
+      notifyAuth();
       if (RESTRICTED_PAGES.includes(current)) {
         window.location.replace('login.html');
       }
@@ -177,26 +207,40 @@
     async function checkAuthState() {
       const token = localStorage.getItem(TOKEN_KEY);
       if (!token) {
-        renderAccount(false);
+        isLoggedIn = false;
+        currentUser = null;
+        renderAccount(false, null);
+        notifyAuth();
         return;
       }
       // Otimista: mostra logado enquanto confirma com a API.
-      renderAccount(true);
+      isLoggedIn = true;
+      renderAccount(true, null);
+      notifyAuth();
       try {
         const response = await fetch('https://poupefruti2.onrender.com/api/auth/me', {
           headers: { Authorization: `Bearer ${token}` }
         });
         if (response.status === 401) {
           localStorage.removeItem(TOKEN_KEY);
-          renderAccount(false);
+          isLoggedIn = false;
+          currentUser = null;
+          renderAccount(false, null);
           panelLink.style.display = 'none';
+          notifyAuth();
           return;
         }
         if (!response.ok) {
           // Erro de servidor: mantém o estado otimista (logado).
           return;
         }
-        // Token válido: permanece logado.
+        const result = await response.json();
+        if (result.user?.email) {
+          currentUser = result.user;
+          isLoggedIn = true;
+          renderAccount(true, currentUser);
+          notifyAuth();
+        }
       } catch {
         // Falha de rede: mantém o estado atual sem deslogar.
       }
@@ -204,7 +248,7 @@
 
     async function checkPanelAccess() {
       try {
-        const token = localStorage.getItem('poupefruti_token');
+        const token = localStorage.getItem(TOKEN_KEY);
         if (!token) return;
         const response = await fetch('https://poupefruti2.onrender.com/api/market/me', {
           headers: { Authorization: `Bearer ${token}` }
@@ -222,10 +266,20 @@
       }
     }
 
-    // Verifica o estado da sessão e, em seguida, a liberação do painel.
+    // painel.html: manter .sidebar como menu lateral de seções (não como segunda barra global).
+    // O scroll-spy continua funcionando nas âncoras internas do painel.
+    if (current === 'painel.html') {
+      const sidebar = document.querySelector('.shell > .sidebar');
+      if (sidebar) {
+        if (!sidebar.hasAttribute('aria-label')) sidebar.setAttribute('aria-label', 'Seções do painel');
+        setupSectionSpy(sidebar);
+      }
+    }
+
     await checkAuthState();
     await checkPanelAccess();
   }
+
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mountNavigation);
   else mountNavigation();
 })();
