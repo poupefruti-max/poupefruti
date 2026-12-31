@@ -52,6 +52,7 @@ button:disabled,[aria-disabled="true"],[disabled]{ cursor: not-allowed; }
   </main>
   <footer>© 2026 PoupeFruti · Menos desperdício, mais comida boa para todo mundo.</footer>
   <script>
+    const API_BASE = 'https://poupefruti2.onrender.com/api';
     const password = document.getElementById('password');
     const toggle = document.getElementById('toggle-password');
     const email = document.getElementById('email');
@@ -78,10 +79,17 @@ button:disabled,[aria-disabled="true"],[disabled]{ cursor: not-allowed; }
     form.addEventListener('submit', async event => {
       event.preventDefault();
       status.classList.remove('show');
+      if (!terms.checked) {
+        status.textContent = 'É necessário aceitar os Termos de Uso e a Política de Privacidade para criar sua conta.';
+        status.classList.add('show');
+        submitButton.disabled = false;
+        submitButton.textContent = 'Criar conta';
+        return;
+      }
       submitButton.disabled = true;
       submitButton.textContent = 'Criando conta…';
       try {
-        const response = await fetch('https://poupefruti2.onrender.comapi/auth/register', {
+        const response = await fetch(`${API_BASE}/auth/register`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ email: email.value, password: password.value })

@@ -241,7 +241,9 @@ button:disabled,[aria-disabled="true"],[disabled]{ cursor: not-allowed; }
       } else {
         const returnToDetail = `detalhe.html?id=${encodeURIComponent(currentOffer?.id || '')}`;
         button.href = `login.html?next=${encodeURIComponent(returnToDetail)}`;
-        button.textContent = 'Entrar para reservar';
+        const availability = getAvailability(currentOffer);
+        const windowClosed = !reservationAllowed && /encerrou|expir|não está disponível/.test(availability.message);
+        button.textContent = windowClosed ? 'Janela de retirada encerrada' : 'Entrar para reservar';
         if (!reservationAllowed) {
           button.classList.remove('login-link');
           button.classList.add('reserve-button');
