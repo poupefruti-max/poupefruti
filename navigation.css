@@ -81,8 +81,10 @@
 
 .pf-account-btn:hover { background: #eaf5e5; color: #176b2d; }
 .pf-account-btn:focus-visible { outline: 3px solid #f57916; outline-offset: 2px; }
-.pf-account-logout { color: #f57916; }
-.pf-account-logout:hover { background: #fff4e6; color: #e8690a; }
+.pf-account-logout { background: #f57916; color: #fff; }
+.pf-account-logout:hover { background: #e8690a; color: #fff; }
+.pf-account-logout:active { background: #d95e08; }
+.pf-account-logout:focus-visible { outline: 3px solid #f57916; outline-offset: 2px; }
 
 /* Neutralizar CSS legado das páginas que ainda usa .links / .nav-links */
 .links a:first-child { padding: 0 !important; border-bottom: none !important; }
