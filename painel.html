@@ -606,8 +606,7 @@
         try {
           const path = editingOfferId ? `offers/${editingOfferId}` : 'offers';
           const method = editingOfferId ? 'PATCH' : 'POST';
-          const response = await marketRequest(path, { method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
-          if (!response.ok) throw new Error((await response.json()).error || 'Não foi possível salvar.');
+          await marketRequest(path, { method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
           feedback.textContent = editingOfferId ? 'Sacolão atualizado com sucesso.' : 'Sacolão criado com sucesso.';
           feedback.className = 'hint hint--ok';
           resetEditState();
