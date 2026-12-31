@@ -23,7 +23,7 @@
       .order-badge{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:20px;font-size:12px;font-weight:800}.badge-pending-payment{background:#fff8ed;color:#a55306}.badge-confirmed{background:#eef4fb;color:#1d4e89}.badge-picked-up{background:#e9f5e3;color:#17742f}.badge-cancelled{background:#fdecea;color:var(--red)}.badge-expired{background:#fdecea;color:var(--red)}
       /* Filtros de pedidos */
       .finance-metrics{margin:14px 0}.finance-metrics .metric{box-shadow:none;background:#f5f8f0}.finance-metrics .metric strong{font-size:clamp(19px,2.3vw,28px)}.finance-controls{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.finance-controls .field{min-width:160px}.finance-table-wrap{overflow-x:auto}.finance-table{width:100%;border-collapse:collapse;text-align:left;font-size:14px}.finance-table th,.finance-table td{padding:11px 9px;border-bottom:1px solid var(--line);white-space:nowrap}.finance-table th{color:var(--muted);font-size:12px}.finance-table td:last-child,.finance-table th:last-child{text-align:right}
-      .order-filters{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}.filter-chip{padding:7px 14px;border-radius:20px;border:1px solid var(--line);background:white;font-weight:800;font-size:13px;color:#344238}.filter-chip.active{background:var(--green);color:white;border-color:var(--green)}.filter-chip:focus-visible{outline:3px solid var(--orange);outline-offset:2px}.pickup-period-filters[hidden]{display:none}.pickup-period-filters .filter-chip{min-height:44px;padding:10px 16px}.order-results-info{margin:0 0 10px;font-size:13px;color:var(--muted)}.order-results-info:empty{display:none}
+      .order-filters{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}.filter-chip{padding:7px 14px;border-radius:20px;border:1px solid var(--line);background:white;font-weight:800;font-size:13px;color:#344238}.filter-chip.active{background:var(--green);color:white;border-color:var(--green)}.filter-chip:focus-visible{outline:3px solid var(--orange);outline-offset:2px}.pickup-period-filters .filter-chip{min-height:44px;padding:10px 16px}.order-results-info{margin:0 0 10px;font-size:13px;color:var(--muted)}.order-results-info:empty{display:none}
       /* Formulário de edição */
       .edit-banner{background:#eef4fb;border:1px solid #b9d7ea;border-radius:12px;padding:12px 16px;margin-bottom:16px;display:flex;align-items:center;gap:12px}.edit-banner b{color:#1d4e89}.edit-banner button{margin-left:auto;border:0;background:transparent;color:#1d4e89;font-weight:800;font-size:13px;padding:0}
       @media(max-width:900px){.heading{align-items:start;flex-direction:column}.market-select{width:100%}.offer-card{grid-template-columns:1fr}.offer-actions{justify-content:flex-end}.order-card{grid-template-columns:1fr}.order-total{text-align:left}.order-actions{align-items:flex-start;flex-direction:row;justify-content:space-between}}
@@ -92,7 +92,7 @@
         </section>
         <section class="card" id="pedidos"><h2>Pedidos</h2><p class="sub">Acompanhe os pedidos do mercado selecionado.</p>
           <div class="order-filters" role="group" aria-label="Filtrar pedidos"><button type="button" class="filter-chip active" data-filter="all">Todos</button><button type="button" class="filter-chip" data-filter="pending_pickup">Aguardando retirada</button><button type="button" class="filter-chip" data-filter="picked_up">Retirados</button></div>
-          <div class="order-filters pickup-period-filters" id="pickup-period-filters" role="group" aria-label="Período das retiradas" hidden><button type="button" class="filter-chip" data-pickup-period="today">Hoje</button><button type="button" class="filter-chip" data-pickup-period="last_7_days">Últimos 7 dias</button><button type="button" class="filter-chip" data-pickup-period="last_30_days">Últimos 30 dias</button><button type="button" class="filter-chip active" data-pickup-period="all">Todo o período</button></div>
+          <div class="order-filters pickup-period-filters" id="pickup-period-filters" role="group" aria-label="Período dos pedidos"><button type="button" class="filter-chip" data-pickup-period="today">Hoje</button><button type="button" class="filter-chip" data-pickup-period="last_7_days">Últimos 7 dias</button><button type="button" class="filter-chip" data-pickup-period="last_30_days">Últimos 30 dias</button><button type="button" class="filter-chip active" data-pickup-period="all">Todo o período</button></div>
           <p class="order-results-info" id="order-results-info" role="status" aria-live="polite"></p>
           <div id="order-list" class="empty" role="status">Selecione um mercado para carregar.</div>
         </section>
@@ -381,36 +381,52 @@
         return card;
       }
 
+      function filterOrdersByPeriod(rows, getDate) {
+        if (orderPeriodFilter === 'all') return rows;
+        const days = orderPeriodFilter === 'today' ? 1 : orderPeriodFilter === 'last_7_days' ? 7 : 30;
+        const today = financeDay(new Date());
+        // Recorte por dia no fuso de São Paulo, com a mesma correção de sufixo
+        // "GMT" aplicada ao financeiro (helpers paymentDay/financeDay).
+        return rows.filter(r => {
+          const value = getDate(r);
+          if (!value) return false;
+          const day = paymentDay(value);
+          return Number.isFinite(day) && day <= today && day > today - days;
+        });
+      }
+
       function filterOrders(rows) {
-        if (orderFilter === 'pending_pickup') return rows.filter(r => r.status === 'confirmed' && r.paid_at && !r.picked_up_at);
+        if (orderFilter === 'pending_pickup') {
+          const pending = rows.filter(r => r.status === 'confirmed' && r.paid_at && !r.picked_up_at);
+          return filterOrdersByPeriod(pending, r => r.paid_at);
+        }
         if (orderFilter === 'picked_up') {
           const picked = rows.filter(r => r.picked_up_at);
-          if (orderPeriodFilter === 'all') return picked;
-          const days = orderPeriodFilter === 'today' ? 1 : orderPeriodFilter === 'last_7_days' ? 7 : 30;
-          const today = financeDay(new Date());
-          // Usa a data da retirada (picked_up_at) no fuso de São Paulo, com a
-          // mesma correção de sufixo "GMT" aplicada ao financeiro.
-          return picked.filter(r => {
-            const day = paymentDay(r.picked_up_at);
-            return Number.isFinite(day) && day <= today && day > today - days;
-          });
+          return filterOrdersByPeriod(picked, r => r.picked_up_at);
         }
-        return rows;
+        // Todos: usa a data mais recente entre picked_up_at e paid_at.
+        // Pedidos sem nenhuma das duas datas só entram em "Todo o período".
+        return filterOrdersByPeriod(rows, r => {
+          const paid = r.paid_at ? new Date(r.paid_at).getTime() : NaN;
+          const picked = r.picked_up_at ? new Date(r.picked_up_at).getTime() : NaN;
+          const hasPaid = Number.isFinite(paid);
+          const hasPicked = Number.isFinite(picked);
+          if (hasPaid && hasPicked) return picked >= paid ? r.picked_up_at : r.paid_at;
+          if (hasPicked) return r.picked_up_at;
+          if (hasPaid) return r.paid_at;
+          return r.picked_up_at || r.paid_at || null;
+        });
       }
 
       function renderOrderList(rows) {
         orderList.replaceChildren();
         const filtered = filterOrders(rows);
         const isPickedUp = orderFilter === 'picked_up';
-        if (isPickedUp) {
-          orderResultsInfo.textContent = filtered.length === 1
-            ? '1 retirado no período'
-            : filtered.length + ' retirados no período';
-        } else {
-          orderResultsInfo.textContent = '';
-        }
+        orderResultsInfo.textContent = isPickedUp
+          ? (filtered.length === 1 ? '1 retirado no período' : filtered.length + ' retirados no período')
+          : (filtered.length === 1 ? '1 pedido no período' : filtered.length + ' pedidos no período');
         if (!filtered.length) {
-          orderList.textContent = isPickedUp ? 'Nenhuma retirada neste período.' : 'Nenhum pedido encontrado.';
+          orderList.textContent = isPickedUp ? 'Nenhuma retirada neste período.' : 'Nenhum pedido no período.';
           return;
         }
         const grid = document.createElement('div'); grid.className = 'orders-grid';
@@ -516,8 +532,6 @@
       }
 
       function updateOrderFilterUI() {
-        const periodFilters = document.getElementById('pickup-period-filters');
-        if (periodFilters) periodFilters.hidden = orderFilter !== 'picked_up';
         document.querySelectorAll('#pedidos [data-filter]').forEach(chip => {
           const active = chip.dataset.filter === orderFilter;
           chip.classList.toggle('active', active);
@@ -805,7 +819,7 @@
         }
       }
 
-      // Filtros de período dos pedidos retirados (recorte no cliente, sem nova chamada à API)
+      // Filtros de período dos pedidos (recorte no cliente, sem nova chamada à API)
       document.querySelectorAll('#pedidos [data-pickup-period]').forEach(chip => {
         chip.addEventListener('click', () => {
           orderPeriodFilter = chip.dataset.pickupPeriod || 'all';
