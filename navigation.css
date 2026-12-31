@@ -1,29 +1,110 @@
 /* Navegação compartilhada em um único header (todas as páginas).
    Renderizada dentro do <header> existente pelo navigation.js.
    Sem segunda barra: apenas .pf-nav-links e .pf-account dentro do header. */
-.pf-nav-links { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; min-width: 0; }
-.pf-nav-link { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 8px 14px; border-radius: 999px; border: 0; background: transparent; color: #34483a; font: inherit; font-size: 14px; font-weight: 700; line-height: 1.2; text-decoration: none; white-space: nowrap; cursor: pointer; }
+
+/* Links globais */
+.pf-nav-links {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  min-width: 0;
+  flex: 0 1 auto;
+}
+
+.pf-nav-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  height: 44px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 0;
+  background: transparent;
+  color: #34483a;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.2;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
 .pf-nav-link:hover { background: #eaf5e5; color: #176b2d; }
 .pf-nav-link[aria-current='page'] { background: #eaf5e5; color: #176b2d; }
 .pf-nav-link:focus-visible { outline: 3px solid #f57916; outline-offset: 2px; }
 
-.pf-account { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 6px; min-width: 0; }
-.pf-account-label { padding: 0 6px; color: #647168; font-size: 11px; font-weight: 800; letter-spacing: .07em; text-transform: uppercase; }
-.pf-account-email { color: #23452c; font-size: 14px; font-weight: 700; margin-right: 6px; max-width: 170px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.pf-account-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 8px 14px; border-radius: 999px; border: 0; background: transparent; color: #176b2d; font: inherit; font-size: 14px; font-weight: 700; line-height: 1.2; text-decoration: none; white-space: nowrap; cursor: pointer; }
+/* Conta */
+.pf-account {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-width: 0;
+  flex-shrink: 1;
+}
+
+.pf-account-email {
+  color: #23452c;
+  font-size: 14px;
+  font-weight: 700;
+  margin-right: 6px;
+  max-width: 170px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pf-account-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  height: 44px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 0;
+  background: transparent;
+  color: #176b2d;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.2;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
 .pf-account-btn:hover { background: #eaf5e5; color: #176b2d; }
 .pf-account-btn:focus-visible { outline: 3px solid #f57916; outline-offset: 2px; }
 .pf-account-logout { color: #f57916; }
 .pf-account-logout:hover { background: #fff4e6; color: #e8690a; }
 
-/* Rolagem horizontal com indicação em telas estreitas. */
-@media (max-width: 1050px) {
-  .pf-nav-links, .pf-account { flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden; -webkit-overflow-scrolling: touch; scrollbar-width: thin; scrollbar-color: #f57916 #eef3ea; padding-bottom: 4px; }
-  .pf-nav-links::-webkit-scrollbar, .pf-account::-webkit-scrollbar { height: 6px; }
-  .pf-nav-links::-webkit-scrollbar-track, .pf-account::-webkit-scrollbar-track { background: #eef3ea; border-radius: 999px; }
-  .pf-nav-links::-webkit-scrollbar-thumb, .pf-account::-webkit-scrollbar-thumb { background: #f57916; border-radius: 999px; }
-  .pf-nav-link, .pf-account-btn { flex: 0 0 auto; }
+/* Neutralizar CSS legado das páginas que ainda usa .links / .nav-links */
+.links a:first-child { padding: 0 !important; border-bottom: none !important; }
+/* Esconder localização duplicada em telas estreitas (não esconde .nav-right, pois ele abriga a conta) */
+@media (max-width: 1024px) {
+  .location { display: none !important; }
+}
+
+/* Desktop: header em uma linha (altura fixa) */
+header { height: 72px; }
+header .nav { height: 100%; }
+
+/* Mobile/tablet (≤1024px): header vira 2 linhas dentro do MESMO <header> */
+@media (max-width: 1024px) {
+  header { height: auto !important; min-height: 0; }
+  header .nav { flex-wrap: wrap !important; height: auto !important; min-height: 0; }
+  .pf-nav-links { flex: 1 1 100%; /* segunda linha, largura total */ overflow-x: auto; overflow-y: hidden; -webkit-overflow-scrolling: touch; padding-bottom: 4px; scrollbar-width: thin; scrollbar-color: #f57916 #eef3ea; }
+  .pf-nav-links::-webkit-scrollbar { height: 6px; }
+  .pf-nav-links::-webkit-scrollbar-track { background: #eef3ea; border-radius: 999px; }
+  .pf-nav-links::-webkit-scrollbar-thumb { background: #f57916; border-radius: 999px; }
   .pf-account { flex: 0 0 auto; flex-wrap: nowrap; }
+  .pf-nav-link, .pf-account-btn { flex: 0 0 auto; }
 }
 
 @media (max-width: 600px) {

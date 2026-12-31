@@ -82,9 +82,11 @@
   }
 
   // Encontra (ou cria) o container de links principais dentro do header existente.
+  // Remove classes legadas (links, nav-links, account-actions) que colidem com o CSS compartilhado.
   function getLinksContainer(header) {
     const existing = header.querySelector('nav.links, nav.pf-nav-links, [data-pf="nav-links"]');
     if (existing) {
+      existing.classList.remove('links', 'nav-links', 'account-actions');
       existing.classList.add('pf-nav-links');
       existing.setAttribute('aria-label', 'Navegação principal');
       return existing;
@@ -92,6 +94,7 @@
     const el = document.createElement('nav');
     el.className = 'pf-nav-links';
     el.setAttribute('aria-label', 'Navegação principal');
+    el.setAttribute('data-pf', 'nav-links');
     const inner = getHeaderInner(header);
     const brand = inner.querySelector('.brand');
     if (brand) brand.insertAdjacentElement('afterend', el);
@@ -103,11 +106,12 @@
   function getAccountContainer(header) {
     const existing = header.querySelector('#account-actions, .account-actions, [data-pf="account"], .pf-account');
     if (existing) {
+      existing.classList.remove('links', 'nav-links', 'account-actions');
       existing.classList.add('pf-account');
       existing.setAttribute('data-pf', 'account');
       return existing;
     }
-    const el = document.createElement('div');
+    const el = document.createElement('nav');
     el.className = 'pf-account';
     el.setAttribute('data-pf', 'account');
     const inner = getHeaderInner(header);
@@ -115,10 +119,36 @@
     return el;
   }
 
+  // Ajusta o layout do header: em telas estreitas (≤1024px) o header vira 2 linhas
+  // dentro do MESMO <header>, sem criar barra separada.
+  function setupHeaderLayout(header) {
+    const inner = getHeaderInner(header);
+    // Apenas ajusta se ainda não tiver sido configurado.
+    if (inner.dataset.pfHeaderLayout) return;
+    inner.dataset.pfHeaderLayout = '1';
+    inner.style.display = 'flex';
+    inner.style.flexWrap = 'wrap';
+    inner.style.alignItems = 'center';
+    inner.style.height = 'auto';
+    inner.style.minHeight = '0';
+    const nav = header.querySelector('.nav') || inner;
+    if (nav && nav !== inner) {
+      nav.style.display = 'flex';
+      nav.style.flexWrap = 'wrap';
+      nav.style.alignItems = 'center';
+      nav.style.height = 'auto';
+      nav.style.minHeight = '0';
+    }
+    header.style.height = 'auto';
+    header.style.minHeight = '0';
+  }
+
   async function mountNavigation() {
     const current = location.pathname.split('/').pop() || 'index.html';
     const header = document.querySelector('body > header');
     if (!header) return;
+
+    setupHeaderLayout(header);
 
     const linksContainer = getLinksContainer(header);
     const accountContainer = getAccountContainer(header);
@@ -155,16 +185,11 @@
     linksContainer.append(panelLink);
 
     // Conta: renderizada dinamicamente dentro do header (exatamente uma vez).
+    // Sem rótulo "CONTA" — ele é redundante e ocupa largura preciosa.
     accountContainer.replaceChildren();
-    const contaTitle = document.createElement('span');
-    contaTitle.className = 'pf-account-label';
-    contaTitle.textContent = 'Conta';
-    accountContainer.append(contaTitle);
 
     function renderAccount(loggedIn, user) {
-      Array.from(accountContainer.children).forEach(child => {
-        if (child !== contaTitle) accountContainer.removeChild(child);
-      });
+      accountContainer.replaceChildren();
       if (loggedIn) {
         const email = document.createElement('span');
         email.className = 'pf-account-email';
@@ -267,7 +292,6 @@
     }
 
     // painel.html: manter .sidebar como menu lateral de seções (não como segunda barra global).
-    // O scroll-spy continua funcionando nas âncoras internas do painel.
     if (current === 'painel.html') {
       const sidebar = document.querySelector('.shell > .sidebar');
       if (sidebar) {
