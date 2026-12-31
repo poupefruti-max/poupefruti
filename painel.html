@@ -23,7 +23,7 @@
       .order-badge{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:20px;font-size:12px;font-weight:800}.badge-pending-payment{background:#fff8ed;color:#a55306}.badge-confirmed{background:#eef4fb;color:#1d4e89}.badge-picked-up{background:#e9f5e3;color:#17742f}.badge-cancelled{background:#fdecea;color:var(--red)}.badge-expired{background:#fdecea;color:var(--red)}
       /* Filtros de pedidos */
       .finance-metrics{margin:14px 0}.finance-metrics .metric{box-shadow:none;background:#f5f8f0}.finance-metrics .metric strong{font-size:clamp(19px,2.3vw,28px)}.finance-controls{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.finance-controls .field{min-width:160px}.finance-table-wrap{overflow-x:auto}.finance-table{width:100%;border-collapse:collapse;text-align:left;font-size:14px}.finance-table th,.finance-table td{padding:11px 9px;border-bottom:1px solid var(--line);white-space:nowrap}.finance-table th{color:var(--muted);font-size:12px}.finance-table td:last-child,.finance-table th:last-child{text-align:right}
-      .order-filters{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}.filter-chip{padding:7px 14px;border-radius:20px;border:1px solid var(--line);background:white;font-weight:800;font-size:13px;color:#344238}.filter-chip.active{background:var(--green);color:white;border-color:var(--green)}
+      .order-filters{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}.filter-chip{padding:7px 14px;border-radius:20px;border:1px solid var(--line);background:white;font-weight:800;font-size:13px;color:#344238}.filter-chip.active{background:var(--green);color:white;border-color:var(--green)}.filter-chip:focus-visible{outline:3px solid var(--orange);outline-offset:2px}.pickup-period-filters[hidden]{display:none}.pickup-period-filters .filter-chip{min-height:44px;padding:10px 16px}.order-results-info{margin:0 0 10px;font-size:13px;color:var(--muted)}.order-results-info:empty{display:none}
       /* Formulário de edição */
       .edit-banner{background:#eef4fb;border:1px solid #b9d7ea;border-radius:12px;padding:12px 16px;margin-bottom:16px;display:flex;align-items:center;gap:12px}.edit-banner b{color:#1d4e89}.edit-banner button{margin-left:auto;border:0;background:transparent;color:#1d4e89;font-weight:800;font-size:13px;padding:0}
       @media(max-width:900px){.heading{align-items:start;flex-direction:column}.market-select{width:100%}.offer-card{grid-template-columns:1fr}.offer-actions{justify-content:flex-end}.order-card{grid-template-columns:1fr}.order-total{text-align:left}.order-actions{align-items:flex-start;flex-direction:row;justify-content:space-between}}
@@ -91,7 +91,9 @@
           <button type="button" id="offer-load-more" class="primary" style="margin-top:10px;display:none">Carregar mais</button>
         </section>
         <section class="card" id="pedidos"><h2>Pedidos</h2><p class="sub">Acompanhe os pedidos do mercado selecionado.</p>
-          <div class="order-filters"><button class="filter-chip active" data-filter="all">Todos</button><button class="filter-chip" data-filter="pending_pickup">Aguardando retirada</button><button class="filter-chip" data-filter="picked_up">Retirados</button></div>
+          <div class="order-filters" role="group" aria-label="Filtrar pedidos"><button type="button" class="filter-chip active" data-filter="all">Todos</button><button type="button" class="filter-chip" data-filter="pending_pickup">Aguardando retirada</button><button type="button" class="filter-chip" data-filter="picked_up">Retirados</button></div>
+          <div class="order-filters pickup-period-filters" id="pickup-period-filters" role="group" aria-label="Período das retiradas" hidden><button type="button" class="filter-chip" data-pickup-period="today">Hoje</button><button type="button" class="filter-chip" data-pickup-period="last_7_days">Últimos 7 dias</button><button type="button" class="filter-chip" data-pickup-period="last_30_days">Últimos 30 dias</button><button type="button" class="filter-chip active" data-pickup-period="all">Todo o período</button></div>
+          <p class="order-results-info" id="order-results-info" role="status" aria-live="polite"></p>
           <div id="order-list" class="empty" role="status">Selecione um mercado para carregar.</div>
         </section>
         <section class="card" id="validar"><h2>Validar retirada</h2><p class="sub">Informe o código apresentado pelo comprador para confirmar a retirada.</p><form class="pickup-form"><label class="field">Código de retirada<input type="text" placeholder="PF-…" autocomplete="off"></label><button class="primary" type="submit" disabled>Confirmar retirada</button></form><p id="pickup-feedback" class="hint" role="status"></p></section>
@@ -114,6 +116,7 @@
       const offerSearchInput = document.getElementById('offer-search');
       const offerLoadMore = document.getElementById('offer-load-more');
       const orderList = document.getElementById('order-list');
+      const orderResultsInfo = document.getElementById('order-results-info');
       const pickupForm = document.querySelector('#validar form');
       const pickupInput = pickupForm.querySelector('input');
       const pickupButton = pickupForm.querySelector('button');
@@ -122,6 +125,8 @@
       let marketApproved = false;
       let editingOfferId = null;
       let orderFilter = 'all';
+      let orderPeriodFilter = 'all';
+      let orderRows = [];
       let financeOrders = null;
       let offerSearch = '';
       let offerStatusFilter = 'active';
@@ -378,8 +383,54 @@
 
       function filterOrders(rows) {
         if (orderFilter === 'pending_pickup') return rows.filter(r => r.status === 'confirmed' && r.paid_at && !r.picked_up_at);
-        if (orderFilter === 'picked_up') return rows.filter(r => r.picked_up_at);
+        if (orderFilter === 'picked_up') {
+          const picked = rows.filter(r => r.picked_up_at);
+          if (orderPeriodFilter === 'all') return picked;
+          const days = orderPeriodFilter === 'today' ? 1 : orderPeriodFilter === 'last_7_days' ? 7 : 30;
+          const today = financeDay(new Date());
+          // Usa a data da retirada (picked_up_at) no fuso de São Paulo, com a
+          // mesma correção de sufixo "GMT" aplicada ao financeiro.
+          return picked.filter(r => {
+            const day = paymentDay(r.picked_up_at);
+            return Number.isFinite(day) && day <= today && day > today - days;
+          });
+        }
         return rows;
+      }
+
+      function renderOrderList(rows) {
+        orderList.replaceChildren();
+        const filtered = filterOrders(rows);
+        const isPickedUp = orderFilter === 'picked_up';
+        if (isPickedUp) {
+          orderResultsInfo.textContent = filtered.length === 1
+            ? '1 retirado no período'
+            : filtered.length + ' retirados no período';
+        } else {
+          orderResultsInfo.textContent = '';
+        }
+        if (!filtered.length) {
+          orderList.textContent = isPickedUp ? 'Nenhuma retirada neste período.' : 'Nenhum pedido encontrado.';
+          return;
+        }
+        const grid = document.createElement('div'); grid.className = 'orders-grid';
+        let sorted;
+        if (isPickedUp) {
+          const pickedTime = value => {
+            const date = new Date(value);
+            return Number.isNaN(date.getTime()) ? 0 : date.getTime();
+          };
+          sorted = [...filtered].sort((a, b) => pickedTime(b.picked_up_at) - pickedTime(a.picked_up_at));
+        } else {
+          // Pedidos confirmados e pagos primeiro
+          sorted = [...filtered].sort((a, b) => {
+            const aFirst = a.status === 'confirmed' && a.paid_at && !a.picked_up_at ? 0 : 1;
+            const bFirst = b.status === 'confirmed' && b.paid_at && !b.picked_up_at ? 0 : 1;
+            return aFirst - bFirst || new Date(b.order_created_at || 0) - new Date(a.order_created_at || 0);
+          });
+        }
+        sorted.forEach(row => grid.appendChild(renderOrderCard(row)));
+        orderList.appendChild(grid);
       }
 
       async function refreshDashboard() {
@@ -391,6 +442,7 @@
         const metrics = ['active-offers', 'paid-orders', 'picked-orders'].map(key => document.getElementById(key));
         metrics.forEach(item => item.textContent = '…');
         offerList.textContent = orderList.textContent = 'Carregando…';
+        orderResultsInfo.textContent = '';
         const query = '?market_id=' + encodeURIComponent(id) +
           '&q=' + encodeURIComponent(offerSearch) +
           '&status=' + encodeURIComponent(offerStatusFilter) +
@@ -432,25 +484,17 @@
           }, message => offerList.textContent = 'Erro: ' + message),
           load('orders', rows => {
             financeOrders = rows;
+            orderRows = Array.isArray(rows) ? rows : [];
             renderFinance();
             if (!notificationsReady) {
               seedNotifiedOrders(rows);
               notificationsReady = true;
               startNotifications();
             }
-            orderList.replaceChildren();
-            const filtered = filterOrders(rows);
-            if (!filtered.length) { orderList.textContent = 'Nenhum pedido encontrado.'; return; }
-            const grid = document.createElement('div'); grid.className = 'orders-grid';
-            // Pedidos confirmados e pagos primeiro
-            const sorted = [...filtered].sort((a, b) => {
-              const aFirst = a.status === 'confirmed' && a.paid_at && !a.picked_up_at ? 0 : 1;
-              const bFirst = b.status === 'confirmed' && b.paid_at && !b.picked_up_at ? 0 : 1;
-              return aFirst - bFirst || new Date(b.order_created_at || 0) - new Date(a.order_created_at || 0);
-            });
-            sorted.forEach(row => grid.appendChild(renderOrderCard(row)));
-            orderList.appendChild(grid);
+            renderOrderList(orderRows);
           }, message => {
+            orderRows = [];
+            orderResultsInfo.textContent = '';
             orderList.textContent = 'Erro: ' + message;
             resetFinance('Não foi possível carregar o histórico financeiro.');
           })
@@ -471,6 +515,21 @@
         });
       }
 
+      function updateOrderFilterUI() {
+        const periodFilters = document.getElementById('pickup-period-filters');
+        if (periodFilters) periodFilters.hidden = orderFilter !== 'picked_up';
+        document.querySelectorAll('#pedidos [data-filter]').forEach(chip => {
+          const active = chip.dataset.filter === orderFilter;
+          chip.classList.toggle('active', active);
+          chip.setAttribute('aria-pressed', String(active));
+        });
+        document.querySelectorAll('#pedidos [data-pickup-period]').forEach(chip => {
+          const active = chip.dataset.pickupPeriod === orderPeriodFilter;
+          chip.classList.toggle('active', active);
+          chip.setAttribute('aria-pressed', String(active));
+        });
+      }
+
       function setupOfferFilters() {
         offerSearchInput.addEventListener('input', () => {
           clearTimeout(offerSearchDebounceTimer);
@@ -483,7 +542,7 @@
           }, 400);
         });
 
-        document.querySelectorAll('.filter-chip').forEach(chip => {
+        document.querySelectorAll('[data-filter-status], [data-filter-period]').forEach(chip => {
           chip.addEventListener('click', () => {
             const statusFilter = chip.dataset.filterStatus;
             const periodFilter = chip.dataset.filterPeriod;
@@ -725,7 +784,9 @@
             offerOffset = 0;
             offerHasMore = false;
             offerSearchInput.value = '';
+            orderPeriodFilter = 'all';
             updateFilterChips();
+            updateOrderFilterUI();
             offerLoadMore.style.display = 'none';
             feedback.textContent = '';
             pickupFeedback.textContent = '';
@@ -744,16 +805,26 @@
         }
       }
 
-      // Filtros de pedidos
-      document.querySelectorAll('.filter-chip').forEach(chip => {
+      // Filtros de período dos pedidos retirados (recorte no cliente, sem nova chamada à API)
+      document.querySelectorAll('#pedidos [data-pickup-period]').forEach(chip => {
         chip.addEventListener('click', () => {
-          document.querySelectorAll('.filter-chip').forEach(c => c.classList.toggle('active', c === chip));
-          orderFilter = chip.dataset.filter;
+          orderPeriodFilter = chip.dataset.pickupPeriod || 'all';
+          updateOrderFilterUI();
+          renderOrderList(orderRows);
+        });
+      });
+
+      // Filtros de status dos pedidos
+      document.querySelectorAll('#pedidos .filter-chip[data-filter]').forEach(chip => {
+        chip.addEventListener('click', () => {
+          orderFilter = chip.dataset.filter || 'all';
+          updateOrderFilterUI();
           refreshDashboard();
         });
       });
 
       setupOfferFilters();
+      updateOrderFilterUI();
       loadMarkets();
     </script>
   </body>
