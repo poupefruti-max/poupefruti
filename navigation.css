@@ -1,13 +1,14 @@
 /* Navegação compartilhada em um único header (todas as páginas).
    Renderizada dentro do <header> existente pelo navigation.js.
-   Sem segunda barra: apenas .pf-nav-links e .pf-account dentro do header. */
+   Sem segunda barra: apenas .pf-nav-links e .pf-account dentro do header.
+   Layout 100% via CSS (sem estilos inline gravados pelo JS). */
 
 /* Links globais */
 .pf-nav-links {
   display: flex;
   align-items: center;
   gap: 12px;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   min-width: 0;
   flex: 0 1 auto;
 }
@@ -41,11 +42,13 @@
 .pf-account {
   display: inline-flex;
   align-items: center;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   gap: 6px;
   min-width: 0;
   flex-shrink: 1;
 }
+
+.pf-account-label { display: none; } /* rótulo "CONTA" removido */
 
 .pf-account-email {
   color: #23452c;
@@ -88,27 +91,111 @@
 
 /* Neutralizar CSS legado das páginas que ainda usa .links / .nav-links */
 .links a:first-child { padding: 0 !important; border-bottom: none !important; }
-/* Esconder localização duplicada em telas estreitas (não esconde .nav-right, pois ele abriga a conta) */
-@media (max-width: 1024px) {
-  .location { display: none !important; }
+
+/* ===== Desktop (>1024px): header em uma linha ===== */
+header {
+  height: 72px;
+  display: flex;
+  align-items: center;
 }
 
-/* Desktop: header em uma linha (altura fixa) */
-header { height: 72px; }
-header .nav { height: 100%; }
+/* Container flex interno do header (cobre .wrap.nav e .nav) */
+header > .wrap.nav,
+header > .nav {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  height: 72px;
+  width: 100%;
+}
 
-/* Mobile/tablet (≤1024px): header vira 2 linhas dentro do MESMO <header> */
+.pf-nav-links { flex-wrap: nowrap; flex: 0 1 auto; }
+
+header .nav > .nav-right,
+header .nav > .pf-account,
+header .wrap > .nav-right,
+header .wrap > .pf-account {
+  flex-wrap: nowrap;
+}
+
+/* ===== Mobile/Tablet (<=1024px): 2 linhas dentro do MESMO <header> ===== */
 @media (max-width: 1024px) {
-  header { height: auto !important; min-height: 0; }
-  header .nav { flex-wrap: wrap !important; height: auto !important; min-height: 0; }
-  .pf-nav-links { flex: 1 1 100%; /* segunda linha, largura total */ overflow-x: auto; overflow-y: hidden; -webkit-overflow-scrolling: touch; padding-bottom: 4px; scrollbar-width: thin; scrollbar-color: #f57916 #eef3ea; }
-  .pf-nav-links::-webkit-scrollbar { height: 6px; }
+  header {
+    height: auto !important;
+    min-height: 0;
+    padding: 8px 0;
+  }
+
+  header > .wrap.nav,
+  header > .nav {
+    display: flex;
+    flex-wrap: wrap !important;
+    align-items: center;
+    height: auto !important;
+    min-height: 0;
+    width: 100%;
+    gap: 8px;
+    row-gap: 4px;
+    padding: 0;
+  }
+
+  /* Ordem: linha 1 = marca + conta; linha 2 = links roláveis */
+  .brand { order: 1; }
+
+  header .nav > .nav-right,
+  header .nav > .pf-account,
+  header .wrap > .nav-right,
+  header .wrap > .pf-account {
+    order: 2;
+    margin-left: auto;
+  }
+
+  .pf-nav-links {
+    order: 3;
+    flex: 1 1 100% !important;
+    flex-wrap: nowrap !important;
+    overflow-x: auto;
+    overflow-y: hidden;
+    white-space: nowrap;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: thin;
+    scrollbar-color: #f57916 #eef3ea;
+    padding-bottom: 2px;
+    min-height: 0;
+  }
+
+  .pf-nav-links::-webkit-scrollbar { height: 4px; }
   .pf-nav-links::-webkit-scrollbar-track { background: #eef3ea; border-radius: 999px; }
   .pf-nav-links::-webkit-scrollbar-thumb { background: #f57916; border-radius: 999px; }
-  .pf-account { flex: 0 0 auto; flex-wrap: nowrap; }
-  .pf-nav-link, .pf-account-btn { flex: 0 0 auto; }
+
+  .pf-nav-link,
+  .pf-account-btn {
+    flex: 0 0 auto;
+  }
+
+  .pf-account {
+    flex: 0 0 auto;
+    flex-wrap: nowrap;
+  }
+
+  .location { display: block !important; }
 }
 
 @media (max-width: 600px) {
   .pf-nav-link, .pf-account-btn { padding: 7px 10px; font-size: 13px; }
+}
+
+/* Utilitário de acessibilidade (texto oculto para leitores de tela) */
+.sr-only {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
 }

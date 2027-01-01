@@ -31,9 +31,18 @@ button:not(:disabled):hover{ filter: brightness(1.08); }
     #inicio, #sacoloes, #como-funciona, #parceiros{scroll-margin-top:80px}
     .my-orders{color:var(--green);font-size:14px;font-weight:700;padding:10px 2px;white-space:nowrap}
     @media(max-width:760px){.my-orders{font-size:11px}}
-    .location{cursor:pointer}
-    .location:hover{color:var(--green)}
-    .location:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+    button.location { background: transparent; border: 0; padding: 8px 4px; font: inherit; font-weight: 600; color: var(--ink, #17251a); cursor: pointer; }
+    button.location:hover { color: var(--green); }
+    button.location:focus-visible { outline: 3px solid var(--orange); outline-offset: 2px; }
+    button.select-location { background: transparent; border: 0; border-left: 1px solid #e7ebe5; box-shadow: none; padding: 0 12px; min-height: 44px; display: inline-flex; align-items: center; gap: 6px; font: inherit; font-size: 14px; color: #3d4a40; white-space: nowrap; cursor: pointer; border-radius: 0; }
+    button.select-location:hover { background: #f5f8f0; }
+    button.select-location:focus-visible { outline: 3px solid var(--orange); outline-offset: 2px; }
+    /* Select de ordenação alinhado à direita da linha de filtros */
+    #offer-sort { margin-left: auto; }
+    /* Mobile: input de busca não fica cortado */
+    @media (max-width: 760px) {
+      .searchbar input { flex: 1 1 100%; width: 100%; min-width: 0; height: 44px; padding: 0 12px; }
+    }
   </style>
   <script src="session.js"></script>
   <link rel="stylesheet" href="navigation.css">
@@ -59,6 +68,7 @@ button:not(:disabled):hover{ filter: brightness(1.08); }
     <section class="catalog wrap" id="sacoloes"><div class="section-head"><div><h2>Sacolões disponíveis perto de você</h2><p>Aproveite frutas, legumes e verduras de qualidade por um preço bem menor.</p></div><a class="see-all" href="#sacoloes">Ver todos os sacolões &nbsp;→</a></div>
       <div class="filters"><button class="chip active" type="button" data-category="" aria-pressed="true">Todos</button><button class="chip" type="button" data-proximity aria-pressed="false">♧ &nbsp;Perto de mim</button><button class="chip" type="button" data-price-ceil="20" aria-pressed="false">◇ &nbsp;Até R$ 20</button><button class="chip" type="button" data-category="fruits" aria-pressed="false">🍊 &nbsp;Frutas</button><button class="chip" type="button" data-category="vegetables" aria-pressed="false">🥕 &nbsp;Legumes e verduras</button><button class="chip" type="button" data-category="mixed" aria-pressed="false">♧ &nbsp;Misto</button><label class="sr-only" for="offer-sort">Ordenar por</label><select id="offer-sort" class="sort"><option value="discount">Maior desconto</option><option value="price_asc">Menor preço</option><option value="pickup">Retirada mais próxima</option><option value="proximity">Mais próximos</option></select></div>
       <div class="offers-state" id="offers-state" role="status" aria-live="polite">Buscando sacolões perto de você…</div>
+      <p id="geo-error" role="alert" hidden style="margin:8px 0;color:#8a3b18;font-size:13px;text-align:center"></p>
       <div class="cards" id="offer-cards"></div>
       <div class="steps" id="como-funciona"><div class="step"><span class="step-icon">⌕</span><span><b>1. Escolha o sacolão</b><small>Perto de você e dentro do seu bolso</small></span></div><div class="step"><span class="step-icon">▤</span><span><b>2. Reserve e pague</b><small>Garanta o seu sacolão</small></span></div><div class="step"><span class="step-icon" style="color:var(--orange)">▦</span><span><b>3. Retire com QR Code</b><small>Mostre o código no mercado</small></span></div><div class="step"><span class="step-icon">♧</span><span><b>4. Aproveite e economize</b><small>Mais sabor, menos desperdício</small></span></div><div class="partner" id="parceiros"><span class="store">🏪</span><span><b>Você tem um mercado?</b><small>Venda seus sacolões e reduza perdas.</small></span><a class="partner-cta" href="#parceiros">Quero ser parceiro &nbsp;→</a></div></div>
     </section>
@@ -209,7 +219,7 @@ button:not(:disabled):hover{ filter: brightness(1.08); }
       }
     }
 
-    function createOfferCard(offer, { distanceKm, isFavorite } = {}) {
+    function createOfferCard(offer, { distanceKm } = {}) {
       const market = offer.market || {};
       const originalPrice = Number(offer.original_price);
       const currentPrice = Number(offer.price);
@@ -351,7 +361,7 @@ button:not(:disabled):hover{ filter: brightness(1.08); }
       stateElement.hidden = true;
       for (const offer of list) {
         const distanceKm = filters.proximity ? computeDistance(offer) : null;
-        cardsElement.appendChild(createOfferCard(offer, { distanceKm, isFavorite: isFavorite(offer.id) }));
+        cardsElement.appendChild(createOfferCard(offer, { distanceKm }));
       }
     }
 
@@ -368,7 +378,8 @@ button:not(:disabled):hover{ filter: brightness(1.08); }
         if (!Array.isArray(offers)) throw new Error('Resposta inválida da API.');
         allOffers = offers.filter(isValidOffer);
         renderFiltered();
-      } catch {
+      } catch (error) {
+        console.error('Erro ao carregar/renderizar ofertas:', error);
         if (requestId === activeRequest) {
           showState('Não foi possível carregar os sacolões agora. Verifique se a API está ligada e tente novamente.', true);
         }
@@ -435,6 +446,13 @@ button:not(:disabled):hover{ filter: brightness(1.08); }
           btnGeo.disabled = false;
           btnGeo.textContent = 'Perto de mim ⌄';
           showGeoError();
+          // Reverte ordenação por proximidade apenas quando o GPS falha/é negado.
+          if (filters.sort === 'proximity') {
+            filters.sort = 'discount';
+            filters.proximity = false;
+            sortSelect.value = 'discount';
+            setProximityChip(false);
+          }
         },
         { enableHighAccuracy: false, timeout: 10000, maximumAge: 300000 }
       );
@@ -442,10 +460,11 @@ button:not(:disabled):hover{ filter: brightness(1.08); }
     function showGeoError() {
       if (geoErrorShown) return;
       geoErrorShown = true;
-      const msg = document.createElement('p');
-      msg.textContent = 'Não consegui acessar sua localização. Verifique a permissão do navegador ou busque pelo bairro.';
-      msg.style.cssText = 'margin:8px 0;color:#8a3b18;font-size:13px;text-align:center';
-      stateElement.append(msg);
+      const geoError = document.getElementById('geo-error');
+      if (geoError) {
+        geoError.textContent = 'Não consegui acessar sua localização. Verifique a permissão do navegador ou busque pelo bairro.';
+        geoError.hidden = false;
+      }
     }
     proxChip.addEventListener('click', () => {
       if (filters.proximity) {
@@ -477,19 +496,10 @@ button:not(:disabled):hover{ filter: brightness(1.08); }
       filters.proximity = val === 'proximity';
       setProximityChip(val === 'proximity');
       // Se selecionou "Mais próximos" mas ainda não há localização, pede geolocalização.
+      // O sucesso/erro do GPS já atualizam filters.sort e o select dentro de requestGeolocation.
       if (val === 'proximity' && !userCoords) {
         requestGeolocation();
-        // se o usuário negar, o sort volta por requestGeolocation? Mantemos proximity true apenas se conseguir.
-        // Para robustez, se não houver coords após a tentativa, revertemos.
-        setTimeout(() => {
-          if (!userCoords && filters.sort === 'proximity') {
-            filters.sort = 'discount';
-            filters.proximity = false;
-            sortSelect.value = 'discount';
-            setProximityChip(false);
-          }
-          renderFiltered();
-        }, 100);
+        renderFiltered();
         return;
       }
       renderFiltered();

@@ -119,36 +119,12 @@
     return el;
   }
 
-  // Ajusta o layout do header: em telas estreitas (≤1024px) o header vira 2 linhas
-  // dentro do MESMO <header>, sem criar barra separada.
-  function setupHeaderLayout(header) {
-    const inner = getHeaderInner(header);
-    // Apenas ajusta se ainda não tiver sido configurado.
-    if (inner.dataset.pfHeaderLayout) return;
-    inner.dataset.pfHeaderLayout = '1';
-    inner.style.display = 'flex';
-    inner.style.flexWrap = 'wrap';
-    inner.style.alignItems = 'center';
-    inner.style.height = 'auto';
-    inner.style.minHeight = '0';
-    const nav = header.querySelector('.nav') || inner;
-    if (nav && nav !== inner) {
-      nav.style.display = 'flex';
-      nav.style.flexWrap = 'wrap';
-      nav.style.alignItems = 'center';
-      nav.style.height = 'auto';
-      nav.style.minHeight = '0';
-    }
-    header.style.height = 'auto';
-    header.style.minHeight = '0';
-  }
-
+  // Todo o layout de altura/wrap do header é controlado pelo CSS (navigation.css).
+  // O JS apenas monta links/conta e controla aria/visibilidade, sem gravar estilos inline.
   async function mountNavigation() {
     const current = location.pathname.split('/').pop() || 'index.html';
     const header = document.querySelector('body > header');
     if (!header) return;
-
-    setupHeaderLayout(header);
 
     const linksContainer = getLinksContainer(header);
     const accountContainer = getAccountContainer(header);
