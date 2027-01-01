@@ -85,6 +85,15 @@
               <div class="field-row">
                 <div class="field"><label for="market-postal-code">CEP</label><input id="market-postal-code" name="postal_code" type="text" placeholder="04101-000" required></div>
               </div>
+              <div class="field-row" id="location-fields">
+                <div class="field"><label for="market-latitude">Latitude</label><input id="market-latitude" name="latitude" type="number" step="any" placeholder="ex: -23.5895" required></div>
+                <div class="field"><label for="market-longitude">Longitude</label><input id="market-longitude" name="longitude" type="number" step="any" placeholder="ex: -46.6340" required></div>
+              </div>
+              <div class="field full" id="geo-action">
+                <button type="button" id="btn-use-geolocation" class="submit" style="background:transparent;border:1px solid var(--line);color:var(--ink);width:auto;padding:14px 20px;font-weight:600">📍 Usar a localização do mercado</button>
+                <p style="margin:6px 0 0;font-size:13px;color:var(--muted)">Toque somente se você estiver no mercado agora.</p>
+              </div>
+              <div class="field full" id="map-link" style="margin-top:10px"></div>
               <div class="field full"><label for="market-description">Descrição</label><textarea id="market-description" name="description" placeholder="Conte um pouco sobre o seu mercado e o que você vende."></textarea></div>
               <button class="submit" type="submit" id="submit-button">Cadastrar mercado</button>
               <p class="status" id="form-status" role="alert" aria-live="polite"></p>
@@ -196,6 +205,54 @@
       if (token) {
         loadMyMarkets();
       }
+
+      // Geolocalização para preencher latitude/longitude do mercado.
+      const btnGeo = document.getElementById('btn-use-geolocation');
+      const latInput = document.getElementById('market-latitude');
+      const lngInput = document.getElementById('market-longitude');
+      const mapLinkEl = document.getElementById('map-link');
+
+      function showMapLink(lat, lng) {
+        if (!lat || !lng) {
+          mapLinkEl.innerHTML = '';
+          return;
+        }
+        const url = `https://www.openstreetmap.org/#map=16/${lat}/${lng}`;
+        mapLinkEl.innerHTML = `<p style="margin:0;font-size:13px;color:var(--muted)"><a href="${url}" target="_blank" rel="noopener">🔗 Conferir o ponto no mapa</a> · <small style="color:#d95e08">Latitude: ${lat}, Longitude: ${lng}</small></p>`;
+      }
+
+      btnGeo.addEventListener('click', () => {
+        if (!navigator.geolocation) {
+          alert('Seu navegador não suporta geolocalização. Preencha latitude e longitude manualmente.');
+          return;
+        }
+        btnGeo.disabled = true;
+        btnGeo.textContent = 'Localizando…';
+        navigator.geolocation.getCurrentPosition(
+          (position) => {
+            const lat = position.coords.latitude.toFixed(6);
+            const lng = position.coords.longitude.toFixed(6);
+            latInput.value = lat;
+            lngInput.value = lng;
+            showMapLink(lat, lng);
+            btnGeo.disabled = false;
+            btnGeo.textContent = '📍 Localização capturada';
+          },
+          () => {
+            btnGeo.disabled = false;
+            btnGeo.textContent = '📍 Usar a localização do mercado';
+            alert('Não foi possível acessar sua localização. Preencha latitude e longitude manualmente.');
+          },
+          { enableHighAccuracy: false, timeout: 10000, maximumAge: 300000 }
+        );
+      });
+
+      // Atualiza link do mapa quando o usuário edita os campos manualmente.
+      [latInput, lngInput].forEach(input => {
+        input.addEventListener('input', () => {
+          showMapLink(latInput.value.trim(), lngInput.value.trim());
+        });
+      });
     </script>
   </body>
 </html>

@@ -108,8 +108,8 @@
           <table id="markets-table">
             <thead>
               <tr>
-                <th style="width:26%">Mercado</th>
-                <th style="width:22%">Localização</th>
+                <th style="width:24%">Mercado</th>
+                <th style="width:24%">Localização</th>
                 <th style="width:22%">Responsável (e-mail)</th>
                 <th style="width:14%">Cadastro</th>
                 <th style="width:16%">Status</th>
@@ -208,10 +208,16 @@
         }
         emptyEl.hidden = true;
         for (const m of markets) {
+          const lat = m.latitude;
+          const lng = m.longitude;
+          const hasCoords = lat != null && lng != null;
+          const mapHtml = hasCoords
+            ? '<a href="https://www.openstreetmap.org/#map=16/' + escHtml(String(lat)) + '/' + escHtml(String(lng)) + '" target="_blank" rel="noopener">Ver no mapa</a>'
+            : '<span style="color:#9aa39b">Sem localização</span>';
           const tr = document.createElement('tr');
           tr.innerHTML =
             '<td><strong class="market-name">' + escHtml(m.name) + '</strong></td>' +
-            '<td><span class="market-meta">' + escHtml(m.neighborhood) + ', ' + escHtml(m.city) + ' — ' + escHtml(m.state) + '<br>' + escHtml(m.address) + '</span></td>' +
+            '<td><span class="market-meta">' + escHtml(m.neighborhood) + ', ' + escHtml(m.city) + ' — ' + escHtml(m.state) + '<br>' + escHtml(m.address) + '<br><small style="color:#66716a">' + mapHtml + '</small></span></td>' +
             '<td><span class="market-meta">' + escHtml(m.owner_email || '—') + '</span></td>' +
             '<td><span class="market-meta">' + fmtDate(m.created_at) + '</span></td>' +
             '<td>' + statusBadge(m) + '</td>' +
