@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Teste admin-mercados (mock)</title>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
+    <style>
+      body{margin:0;color:var(--ink);font-family:'DM Sans',sans-serif;background:var(--soft)}
+      :root{--ink:#17251a;--muted:#66716a;--line:#e5eae3;--soft:#f5f8f0;--green:#188b37;--orange:#f57916}
+      .wrap{max-width:700px;margin:40px auto;padding:0 20px}
+      .card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:24px;margin-bottom:20px;box-shadow:0 4px 12px rgba(20,50,30,0.08)}
+      h2{font:800 24px 'Nunito',sans-serif;color:var(--ink);margin:0 0 12px}
+      h3{font:700 18px 'Nunito',sans-serif;color:var(--ink);margin:16px 0 8px}
+      p{color:var(--muted);font-size:14px;line-height:1.6}
+      .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:44px;padding:0 18px;border-radius:10px;border:0;font:700 14px 'DM Sans',sans-serif;white-space:nowrap;cursor:pointer}
+      .btn-primary{background:var(--green);color:#fff}
+      .btn-primary:hover{background:#12762c}
+      .btn-ghost{background:#fff;border:1px solid var(--line);color:var(--ink)}
+      .btn-ghost:hover{background:#f5f8f0}
+      .btn:disabled{background:#aab6aa;cursor:not-allowed;opacity:.7}
+      .field{margin-bottom:16px}
+      .field label{display:block;font-weight:800;font-size:13px;color:var(--ink);margin-bottom:6px}
+      .field input{width:100%;height:44px;border:1px solid var(--line);border-radius:10px;padding:0 14px;font:inherit;font-size:14px}
+      .msg{padding:10px 14px;border-radius:10px;margin:10px 0;font-size:13px;line-height:1.5;display:none}
+      .msg--error{background:#fff7ef;border:1px solid #efcfb8;color:#8a3b18}
+      .msg--ok{background:#edf6e8;border:1px solid #dcefd1;color:#225c2d}
+      [hidden]{display:none !important}
+      pre{background:#f5f8f0;border:1px solid var(--line);border-radius:8px;padding:12px;font-size:12px;overflow:auto;color:var(--ink)}
+      .result{margin-top:8px;font-weight:700;color:var(--green)}
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <h2>Teste — admin-mercados.html (mock de API)</h2>
+      <p>Este arquivo simula as respostas da API para validar o comportamento da página de admin sem usar a chave real nem alterar dados de produção.</p>
+
+      <div class="card">
+        <h3>1. Simular respostas da API</h3>
+        <p>Escolha o cenário e clique em "Carregar admin com este mock". A página admin será injetada no iframe abaixo com a resposta simulada.</p>
+        <div class="field">
+          <label>Cenário</label>
+          <select id="scenario">
+            <option value="lista">Lista com mercados (sucesso)</option>
+            <option value="vazia">Lista vazia (sucesso, sem mercados)</option>
+            <option value="401">401 — Chave incorreta</option>
+            <option value="503">503 — ADMIN_KEY ausente no servidor</option>
+            <option value="rede">Falha de rede (TypeError)</option>
+          </select>
+        </div>
+        <button class="btn btn-primary" id="btn-carregar">Carregar admin com este mock</button>
+        <button class="btn btn-ghost" id="btn-recarregar">Recarregar admin</button>
+      </div>
+
+      <div class="card">
+        <h3>2. Página admin (iframe)</h3>
+        <p>Observações esperadas:</p>
+        <ul style="color:var(--muted);font-size:13px;line-height:1.6">
+          <li>Botão "Entrar" desativa e mostra "Entrando…" durante a requisição.</li>
+          <li>Erros (401, 503, rede) aparecem na área visível do cartão de login.</li>
+          <li>Com sucesso, a lista de mercados aparece (ou "Não há mercados cadastrados" se vazia).</li>
+          <li>Apertar Enter no campo da chave submete o formulário.</li>
+        </ul>
+        <iframe id="admin-iframe" src="about:blank" style="width:100%;height:600px;border:1px solid var(--line);border-radius:10px"></iframe>
+      </div>
+
+      <div id="resultado" class="msg msg--ok hidden"></div>
+    </div>
+
+    <script>
+      // Função helper para escapar HTML
+      function escHtml(value) {
+        return String(value ?? '').replace(/[&<>"']/g, c => ({
+          '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+        })[c]);
+      }
+
+      // Constrói o HTML da página admin com o mock injetado
+      function buildAdminHtml(scenario) {
+        // Lê o conteúdo real de admin-mercados.html (não disponível aqui, então recria o essencial)
+        // Para este teste, injetamos o script de mock diretamente no HTML da admin.
+        // Na prática, este teste apenas valida a lógica de exibição.
+        const mockScript = `
+        <script>
+          // Mock de fetch para simular a API
+          const originalFetch = window.fetch;
+          window.fetch = async (url, opts = {}) => {
+            const scenario = ${JSON.stringify(scenario)};
+            // Simula atraso de rede (Render demora na primeira requisição)
+            await new Promise(r => setTimeout(r, 600));
+            const headers = opts.headers || {};
+            const adminKey = headers['X-Admin-Key'];
+
+            if (scenario === 'rede') {
+              throw new TypeError('Failed to fetch');
+            }
+            if (scenario === '401') {
+              return new Response(JSON.stringify({error: 'Não autorizado.'}), {status: 401, headers: {'Content-Type': 'application/json'}});
+            }
+            if (scenario === '503') {
+              return new Response(JSON.stringify({error: 'Admin key não configurada no servidor.'}), {status: 503, headers: {'Content-Type': 'application/json'}});
+            }
+            if (scenario === 'vazia') {
+              return new Response(JSON.stringify([]), {status: 200, headers: {'Content-Type': 'application/json'}});
+            }
+            // scenario === 'lista'
+            return new Response(JSON.stringify([
+              {id: 1, name: 'Mercadinho Teste', neighborhood: 'Vila Mariana', city: 'São Paulo', state: 'SP', address: 'Rua X, 120', phone: '(11) 9999-9999', latitude: -23.5895, longitude: -46.6340, created_at: '2026-12-01T10:00:00', is_verified: false, is_active: false, owner_email: 'teste@exemplo.com'},
+              {id: 2, name: 'Quitanda Teste', neighborhood: 'Pinheiros', city: 'São Paulo', state: 'SP', address: 'Av Y, 85', phone: '(11) 8888-8888', latitude: -23.5629, longitude: -46.6916, created_at: '2026-11-15T14:30:00', is_verified: true, is_active: true, owner_email: 'quitanda@exemplo.com'}
+            ]), {status: 200, headers: {'Content-Type': 'application/json'}});
+          };
+        </script>
+        `;
+
+        // O HTML da admin (simplificado, com o mesmo CSS e estrutura)
+        return `<!DOCTYPE html>
+        <html lang="pt-BR">
+        <head>
+          <meta charset="UTF-8">
+          <meta name="viewport" content="width=device-width, initial-scale=1.0">
+          <title>Admin — Mock</title>
+          <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
+          <style>
+            :root{--green:#188b37;--deep:#10451f;--orange:#f57916;--ink:#17251a;--muted:#66716a;--line:#e5eae3;--soft:#f5f8f0;--shadow:0 10px 30px #17351b12;--red:#b3261e}
+            *{box-sizing:border-box}body{margin:0;color:var(--ink);font-family:'DM Sans',sans-serif;background:var(--soft)}button,input{font:inherit;cursor:pointer}
+            button:disabled,[aria-disabled="true"],[disabled]{cursor:not-allowed;opacity:.7}
+            button:not(:disabled):hover{filter:brightness(1.08)}
+            header{height:64px;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:10}
+            .wrap{max-width:1100px;margin:0 auto}
+            .nav{display:flex;align-items:center;justify-content:space-between;gap:16px;height:100%}
+            .brand{display:flex;align-items:center;gap:8px;color:var(--deep);font:900 26px 'Nunito',sans-serif;letter-spacing:-1.4px;white-space:nowrap}
+            .brand b{color:var(--orange)}
+            .brand-mark{width:30px;height:30px;border-radius:8px;background:var(--green);color:#fff;display:grid;place-items:center;font-weight:800;font-size:18px}
+            .back{color:var(--green);font-weight:800;font-size:14px;margin-left:auto}
+            main{padding:28px 0 60px}
+            .page-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:22px;flex-wrap:wrap}
+            .page-head h1{font:800 26px 'Nunito',sans-serif;color:var(--deep);margin:0}
+            .page-head p{color:var(--muted);font-size:14px;margin:0}
+            .badge{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:20px;font-size:12px;font-weight:800}
+            .badge-pending{background:#fff3e2;color:#a55306;border:1px solid #f0c9a8}
+            .badge-active{background:#e9f5e3;color:#17742f;border:1px solid #dcefd1}
+            .badge-inactive{background:#f4f4f6;color:#6b7280;border:1px solid #d9dce1}
+            .counts{display:flex;gap:12px;align-items:center;margin-bottom:14px;flex-wrap:wrap}
+            .count{padding:8px 14px;border-radius:10px;background:#fff;border:1px solid var(--line);font-size:13px;font-weight:800;color:var(--deep)}
+            .count strong{font-size:16px}
+            .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:44px;padding:0 18px;border-radius:10px;border:0;font:700 14px 'DM Sans',sans-serif;white-space:nowrap;cursor:pointer}
+            .btn-primary{background:var(--green);color:#fff}
+            .btn-primary:hover{background:#12762c}
+            .btn-ghost{background:#fff;border:1px solid var(--line);color:var(--ink)}
+            .btn-ghost:hover{background:#f5f8f0}
+            .btn-danger{background:#fff;border:1px solid #f4c7c7;color:var(--red)}
+            .btn-danger:hover{background:#fdecea}
+            .btn:disabled{background:#aab6aa;color:#fff;border-color:#aab6aa;cursor:not-allowed}
+            .card{background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);overflow:hidden}
+            .card-body{padding:20px 22px}
+            .empty{padding:40px 20px;border-radius:14px;background:#fff;border:1px solid var(--line);text-align:center}
+            .empty p{color:var(--muted);font-size:14px;margin:8px 0 0}
+            .table-wrap{overflow-x:auto}
+            table{width:100%;border-collapse:collapse;font-size:14px}
+            th{text-align:left;padding:12px 14px;font-weight:800;color:var(--muted);border-bottom:1px solid var(--line);font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+            td{padding:12px 14px;border-bottom:1px solid #f2f5f3;vertical-align:middle}
+            tr:last-child td{border-bottom:0}
+            tr:hover td{background:#fbfdf8}
+            .market-name{font-weight:800;color:var(--deep)}
+            .market-meta{color:var(--muted);font-size:13px;line-height:1.4}
+            .actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+            .btn-small{height:34px;padding:0 12px;font-size:13px;font-weight:800;border-radius:8px}
+            .msg{padding:10px 14px;border-radius:10px;margin:10px 0;font-size:13px;line-height:1.5}
+            .msg--error{background:#fff7ef;border:1px solid #efcfb8;color:#8a3b18}
+            .msg--ok{background:#edf6e8;border:1px solid #dcefd1;color:#225c2d}
+            .msg--info{background:#eef4fb;border:1px solid #b9d7ea;color:#1d4e89}
+            [hidden]{display:none !important}
+            .login-card{max-width:420px;margin:40px auto;padding:26px;background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow)}
+            .login-card h2{font:800 22px 'Nunito',sans-serif;color:var(--deep);margin:0 0 8px}
+            .login-card p{color:var(--muted);font-size:14px;margin:0 0 20px}
+            .field{margin-bottom:16px}
+            .field label{display:block;font-weight:800;font-size:13px;color:var(--deep);margin-bottom:6px}
+            .field input{width:100%;height:44px;border:1px solid var(--line);border-radius:10px;padding:0 14px;outline:none;font:inherit;font-size:14px}
+            .footer-note{margin-top:26px;padding-top:16px;border-top:1px solid var(--line);color:var(--muted);font-size:13px;text-align:center}
+          </style>
+        </head>
+        <body>
+          <header>
+            <div class="wrap nav">
+              <a class="brand" href="index.html"><span class="brand-mark">P</span><span>PoupeFruti&nbsp;<b>Admin</b></span></a>
+              <a class="back btn btn-ghost" href="index.html">← Voltar ao site</a>
+            </div>
+          </header>
+          <main class="wrap">
+            <section class="login-card" id="login-card">
+              <h2>Chave de administrador</h2>
+              <p>Informe a chave de admin para aprovar ou desativar mercados no PoupeFruti.</p>
+              <div class="field">
+                <label for="admin-key">Chave de administrador</label>
+                <input id="admin-key" type="password" placeholder="••••••••" autocomplete="off">
+              </div>
+              <p id="login-msg" class="msg msg--error" role="alert" hidden></p>
+              <button class="btn btn-primary" id="btn-login-key">Entrar</button>
+            </section>
+            <section id="admin-section" hidden>
+              <div class="page-head">
+                <div><h1>Gerenciar mercados</h1><p>Aprove mercados para que apareçam no catálogo.</p></div>
+                <div class="counts" id="admin-counts"></div>
+              </div>
+              <div class="card-body" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px">
+                <button class="btn btn-primary btn-small" id="btn-refresh">Atualizar lista</button>
+                <button class="btn btn-danger btn-small" id="btn-logout">Sair do admin</button>
+              </div>
+              <p id="admin-msg" class="msg" role="alert" hidden></p>
+              <div class="table-wrap"><table id="markets-table"><thead><tr><th>Mercado</th><th>Localização</th><th>Responsável</th><th>Cadastro</th><th>Status</th><th>Ação</th></tr></thead><tbody id="markets-tbody"></tbody></table></div>
+              <div id="admin-empty" class="empty" hidden role="status"><p>Não há mercados cadastrados.</p></div>
+            </section>
+          </main>
+          <p class="footer-note">PoupeFruti — Admin · Acesso restrito por chave de administrador.</p>
+          ${mockScript}
+          <script>
+            const API_BASE = 'https://poupefruti2.onrender.com/api';
+            const ADMIN_KEY_STORAGE = 'pf_admin_key';
+            const loginCard = document.getElementById('login-card');
+            const adminSection = document.getElementById('admin-section');
+            const adminKeyInput = document.getElementById('admin-key');
+            const loginMsg = document.getElementById('login-msg');
+            const btnLoginKey = document.getElementById('btn-login-key');
+            const btnRefresh = document.getElementById('btn-refresh');
+            const btnLogout = document.getElementById('btn-logout');
+            const countsEl = document.getElementById('admin-counts');
+            const tbody = document.getElementById('markets-tbody');
+            const emptyEl = document.getElementById('admin-empty');
+            const adminMsg = document.getElementById('admin-msg');
+            let adminKey = sessionStorage.getItem(ADMIN_KEY_STORAGE) || null;
+            function setMsg(el, text, kind = 'error') {
+              el.textContent = text;
+              el.className = 'msg msg--' + kind;
+              el.hidden = false;
+            }
+            function hideMsg(el) { el.hidden = true; }
+            function escHtml(value) {
+              return String(value ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+            }
+            function fmtDate(value) {
+              if (!value) return '—';
+              const d = new Date(value);
+              if (Number.isNaN(d.getTime())) return '—';
+              return d.toLocaleString('pt-BR', {day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit'});
+            }
+            function statusBadge(market) {
+              const verified = market.is_verified === true;
+              const active = market.is_active === true;
+              if (verified && active) return '<span style="background:#e9f5e3;color:#17742f;border:1px solid #dcefd1;padding:5px 12px;border-radius:20px;font-size:12px;font-weight:800">Aprovado</span>';
+              if (verified && !active) return '<span style="background:#f4f4f6;color:#6b7280;border:1px solid #d9dce1;padding:5px 12px;border-radius:20px;font-size:12px;font-weight:800">Inativo</span>';
+              return '<span style="background:#fff3e2;color:#a55306;border:1px solid #f0c9a8;padding:5px 12px;border-radius:20px;font-size:12px;font-weight:800">Pendente</span>';
+            }
+            function render(markets) {
+              countsEl.innerHTML = '';
+              const pending = markets.filter(m => !(m.is_verified === true)).length;
+              const approved = markets.filter(m => m.is_verified === true && m.is_active === true).length;
+              const inactive = markets.filter(m => m.is_verified === true && m.is_active === false).length;
+              const addCount = (label, value, cls) => {
+                const span = document.createElement('span');
+                span.className = 'count ' + cls;
+                span.innerHTML = '<strong>' + value + '</strong> ' + label;
+                countsEl.appendChild(span);
+              };
+              addCount('pendentes', pending, '');
+              addCount('aprovados', approved, '');
+              addCount('inativos', inactive, '');
+              tbody.innerHTML = '';
+              if (!markets || markets.length === 0) {
+                emptyEl.hidden = false;
+                return;
+              }
+              emptyEl.hidden = true;
+              for (const m of markets) {
+                const tr = document.createElement('tr');
+                tr.innerHTML = '<td><strong>' + escHtml(m.name) + '</strong></td>' +
+                  '<td>' + escHtml(m.neighborhood) + ', ' + escHtml(m.city) + '</td>' +
+                  '<td>' + escHtml(m.owner_email || '—') + '</td>' +
+                  '<td>' + fmtDate(m.created_at) + '</td>' +
+                  '<td>' + statusBadge(m) + '</td>' +
+                  '<td><button class="btn-small btn-primary" type="button">Aprovar</button></td>';
+                tbody.appendChild(tr);
+              }
+            }
+            async function fetchMarkets() {
+              try {
+                const response = await fetch(API_BASE + '/admin/markets', {
+                  headers: { 'X-Admin-Key': adminKey }
+                });
+                if (response.status === 401 || response.status === 403) {
+                  sessionStorage.removeItem(ADMIN_KEY_STORAGE);
+                  adminKey = null;
+                  loginCard.hidden = false;
+                  adminSection.hidden = true;
+                  adminKeyInput.value = '';
+                  setMsg(loginMsg, 'Chave incorreta ou sem acesso. Tente novamente.', 'error');
+                  adminKeyInput.focus();
+                  return;
+                }
+                if (response.status === 503) {
+                  if (adminSection.hidden) {
+                    loginCard.hidden = false;
+                    adminSection.hidden = true;
+                    setMsg(loginMsg, 'O servidor não está configurado para administração (ADMIN_KEY ausente).', 'error');
+                  } else {
+                    setMsg(adminMsg, 'O servidor não está configurado para administração (ADMIN_KEY ausente).', 'error');
+                    adminMsg.hidden = false;
+                  }
+                  return;
+                }
+                if (!response.ok) {
+                  const txt = await response.text().catch(() => '');
+                  const msg = 'Erro ao carregar mercados (' + response.status + '): ' + escHtml(txt);
+                  if (adminSection.hidden) {
+                    loginCard.hidden = false;
+                    adminSection.hidden = true;
+                    setMsg(loginMsg, msg, 'error');
+                  } else {
+                    setMsg(adminMsg, msg, 'error');
+                    adminMsg.hidden = false;
+                  }
+                  return;
+                }
+                const markets = await response.json();
+                if (!Array.isArray(markets)) throw new Error('Resposta inválida.');
+                render(markets);
+                loginCard.hidden = true;
+                adminSection.hidden = false;
+              } catch (error) {
+                const msg = 'Não foi possível conectar à API. Verifique se o servidor está ligado.';
+                if (adminSection.hidden) {
+                  loginCard.hidden = false;
+                  adminSection.hidden = true;
+                  setMsg(loginMsg, msg, 'error');
+                } else {
+                  setMsg(adminMsg, msg, 'error');
+                  adminMsg.hidden = false;
+                }
+              }
+            }
+            btnLoginKey.addEventListener('click', () => {
+              const key = adminKeyInput.value.trim();
+              if (!key) {
+                setMsg(loginMsg, 'Informe a chave de administrador.', 'error');
+                adminKeyInput.focus();
+                return;
+              }
+              btnLoginKey.disabled = true;
+              btnLoginKey.textContent = 'Entrando…';
+              adminKey = key;
+              sessionStorage.setItem(ADMIN_KEY_STORAGE, key);
+              fetchMarkets().finally(() => {
+                btnLoginKey.disabled = false;
+                btnLoginKey.textContent = 'Entrar';
+              });
+            });
+            adminKeyInput.addEventListener('keydown', (event) => {
+              if (event.key === 'Enter') {
+                event.preventDefault();
+                btnLoginKey.click();
+              }
+            });
+            btnRefresh.addEventListener('click', fetchMarkets);
+            btnLogout.addEventListener('click', () => {
+              sessionStorage.removeItem(ADMIN_KEY_STORAGE);
+              adminKey = null;
+              loginCard.hidden = false;
+              adminSection.hidden = true;
+              adminKeyInput.value = '';
+            });
+            if (adminKey) {
+              fetchMarkets();
+            } else {
+              loginCard.hidden = false;
+              adminSection.hidden = true;
+            }
+          </script>
+        </body>
+        </html>`;
+      }
+
+      const btnCarregar = document.getElementById('btn-carregar');
+      const btnRecarregar = document.getElementById('btn-recarregar');
+      const scenarioSelect = document.getElementById('scenario');
+      const iframe = document.getElementById('admin-iframe');
+      const resultado = document.getElementById('resultado');
+
+      btnCarregar.addEventListener('click', () => {
+        const scenario = scenarioSelect.value;
+        const html = buildAdminHtml(scenario);
+        const blob = new Blob([html], {type: 'text/html'});
+        const url = URL.createObjectURL(blob);
+        iframe.src = url;
+        resultado.textContent = 'Cenário "' + scenario + '" carregado no iframe.';
+        resultado.className = 'msg msg--ok';
+        resultado.hidden = false;
+      });
+
+      btnRecarregar.addEventListener('click', () => {
+        iframe.src = iframe.src;
+      });
+    </script>
+  </body>
+  </html>
