@@ -9,6 +9,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
     <style>
       :root{--green:#188b37;--deep:#10451f;--orange:#f57916;--mint:#eef7e9;--ink:#17251a;--muted:#66716a;--line:#e3e9e0}
       *{box-sizing:border-box}body{margin:0;min-height:100vh;color:var(--ink);background:#f5f8f0;font-family:'DM Sans',sans-serif;display:flex;flex-direction:column}a{color:inherit;text-decoration:none}button,input,select,textarea{font:inherit}
@@ -25,6 +26,12 @@
       .form-card{background:white;border:1px solid #e9eee6;border-radius:23px;padding:35px;box-shadow:0 18px 55px #24422212;margin-top:24px}.form-card h2{font:900 27px 'Nunito',sans-serif;color:var(--deep);margin:0 0 5px}.form-card .helper{margin:0 0 25px;color:var(--muted);font-size:14px}
       .field{margin-bottom:18px}.field label{display:block;font-weight:700;font-size:13px;margin-bottom:7px;color:#344238}.field input,.field select,.field textarea{width:100%;height:49px;border:1px solid #dce4da;border-radius:11px;padding:0 14px;outline:none;color:var(--ink);background:#fff}.field textarea{min-height:100px;padding:12px 14px;resize:vertical}.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--green);box-shadow:0 0 0 3px #188b371a}
       .field-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.field.full{grid-column:1/-1}
+      #mapa{height:300px;width:100%;border:1px solid var(--line);border-radius:11px;margin-top:10px;background:#eef7e9}
+      .precisao{margin-top:6px;font-size:12px;color:var(--muted)}
+      .precisao--ruim{color:#a55306;font-weight:700}
+      .confirmacao{margin-top:8px;padding:10px 12px;border:1px dashed var(--line);border-radius:10px;background:#f5f8f0}
+      .confirmacao p{margin:0 0 6px;font-size:13px;color:var(--ink)}
+      .confirmacao b{color:var(--deep)}
       .submit{height:49px;width:100%;border:0;border-radius:26px;background:var(--green);color:#fff;font-weight:800;box-shadow:0 5px 14px #188b3727}.submit:hover{background:#12762c}.submit:disabled{background:#aab6aa;cursor:not-allowed;box-shadow:none}
       .status{display:none;margin:14px 0 0;padding:11px 13px;border-radius:10px;background:#fff4e6;color:#794314;font-size:13px;line-height:1.5}.status.show{display:block}
       .success{display:none;margin:14px 0 0;padding:16px;border-radius:13px;background:#edf6e8;color:#225c2d;border:1px solid #dcefd1;font-size:14px;line-height:1.6}.success.show{display:block}
@@ -36,6 +43,7 @@
     <script src="session.js"></script>
     <link rel="stylesheet" href="navigation.css">
     <script src="navigation.js" defer></script>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   </head>
   <body>
     <header><nav class="nav" aria-label="Navegação principal"><a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true">◒</span><span>Poupe<b>Fruti</b></span></a><a class="back" href="index.html">← Voltar ao início</a></nav></header>
@@ -92,6 +100,13 @@
               <div class="field full" id="geo-action">
                 <button type="button" id="btn-use-geolocation" class="submit" style="background:transparent;border:1px solid var(--line);color:var(--ink);width:auto;padding:14px 20px;font-weight:600">📍 Usar a localização do mercado</button>
                 <p style="margin:6px 0 0;font-size:13px;color:var(--muted)">Toque somente se você estiver no mercado agora.</p>
+              </div>
+              <div id="mapa"></div>
+              <div id="precisao" class="precisao" style="display:none"></div>
+              <div id="confirmacao" class="confirmacao" style="display:none">
+                <p id="confirmacao-texto"></p>
+                <button type="button" id="btn-confirmar-mapa" class="submit" style="background:transparent;border:1px solid var(--green);color:var(--green);width:auto;padding:8px 16px">Confirmar este ponto</button>
+                <button type="button" id="btn-ajustar-mapa" style="margin-left:8px;background:transparent;border:1px solid var(--line);color:var(--ink);width:auto;padding:8px 16px">Ajustar marcador</button>
               </div>
               <div class="field full" id="map-link" style="margin-top:10px"></div>
               <div class="field full"><label for="market-description">Descrição</label><textarea id="market-description" name="description" placeholder="Conte um pouco sobre o seu mercado e o que você vende."></textarea></div>
@@ -206,19 +221,83 @@
         loadMyMarkets();
       }
 
-      // Geolocalização para preencher latitude/longitude do mercado.
+      // Mapa Leaflet para confirmação de localização.
+      const mapaEl = document.getElementById('mapa');
+      const precisaoEl = document.getElementById('precisao');
+      const confirmacaoEl = document.getElementById('confirmacao');
+      const confirmacaoTexto = document.getElementById('confirmacao-texto');
+      const btnConfirmarMapa = document.getElementById('btn-confirmar-mapa');
+      const btnAjustarMapa = document.getElementById('btn-ajustar-mapa');
       const btnGeo = document.getElementById('btn-use-geolocation');
       const latInput = document.getElementById('market-latitude');
       const lngInput = document.getElementById('market-longitude');
       const mapLinkEl = document.getElementById('map-link');
 
-      function showMapLink(lat, lng) {
-        if (!lat || !lng) {
-          mapLinkEl.innerHTML = '';
-          return;
+      let mapa = null;
+      let marcador = null;
+      let coordenadasSugeridas = null; // {lat, lng} sugeridas pelo GPS, ainda não confirmadas
+      let coordenadasConfirmadas = null; // {lat, lng} confirmadas pelo usuário
+      let precisaoSugerida = null; // metros
+
+      function atualizarCampos(lat, lng) {
+        latInput.value = lat.toFixed(6);
+        lngInput.value = lng.toFixed(6);
+        if (mapLinkEl) {
+          const url = `https://www.openstreetmap.org/#map=16/${lat.toFixed(6)}/${lng.toFixed(6)}`;
+          mapLinkEl.innerHTML = `<p style="margin:0;font-size:13px;color:var(--muted)"><a href="${url}" target="_blank" rel="noopener">🔗 Conferir o ponto no mapa</a> · <small style="color:#d95e08">Latitude: ${lat.toFixed(6)}, Longitude: ${lng.toFixed(6)}</small></p>`;
         }
-        const url = `https://www.openstreetmap.org/#map=16/${lat}/${lng}`;
-        mapLinkEl.innerHTML = `<p style="margin:0;font-size:13px;color:var(--muted)"><a href="${url}" target="_blank" rel="noopener">🔗 Conferir o ponto no mapa</a> · <small style="color:#d95e08">Latitude: ${lat}, Longitude: ${lng}</small></p>`;
+      }
+
+      function inicializarMapa(lat, lng) {
+        if (mapa) return;
+        mapa = L.map('mapa', { zoomControl: true }).setView([lat, lng], 16);
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+          attribution: '© OpenStreetMap contributors',
+          maxZoom: 19,
+        }).addTo(mapa);
+        marcador = L.marker([lat, lng], { draggable: true }).addTo(mapa);
+        marcador.on('dragend', () => {
+          const pos = marcador.getLatLng();
+          coordenadasSugeridas = { lat: pos.lat, lng: pos.lng };
+          precisaoSugerida = null; // arrastou, não tem precisão do GPS
+          precisaoEl.style.display = 'none';
+          confirmacaoEl.style.display = 'none';
+          atualizarCampos(pos.lat, pos.lng);
+        });
+      }
+
+      function mostrarConfirmacao(lat, lng, precisao) {
+        coordenadasSugeridas = { lat, lng };
+        precisaoSugerida = precisao;
+        atualizarCampos(lat, lng);
+        if (mapa) {
+          mapa.setView([lat, lng], 16);
+          marcador.setLatLng([lat, lng]);
+        } else {
+          inicializarMapa(lat, lng);
+        }
+        const texto = precisao != null
+          ? `O GPS sugere este ponto (precisão aproximada: ${Math.round(precisao)} m). Confirme ou ajuste o marcador antes de enviar.`
+          : `O GPS sugere este ponto. Confirme ou ajuste o marcador antes de enviar.`;
+        confirmacaoTexto.innerHTML = texto;
+        if (precisao != null && precisao > 100) {
+          confirmacaoTexto.innerHTML += ` <span class="precisao--ruim">⚠️ A precisão está acima de 100 m, verifique se o marcador está no lugar certo.</span>`;
+        }
+        confirmacaoEl.style.display = 'block';
+      }
+
+      function limparConfirmacao() {
+        coordenadasSugeridas = null;
+        precisaoSugerida = null;
+        confirmacaoEl.style.display = 'none';
+        precisaoEl.style.display = 'none';
+      }
+
+      function coordenadaFinal() {
+        return coordenadasConfirmadas || coordenadasSugeridas || {
+          lat: Number(latInput.value),
+          lng: Number(lngInput.value),
+        };
       }
 
       btnGeo.addEventListener('click', () => {
@@ -228,31 +307,65 @@
         }
         btnGeo.disabled = true;
         btnGeo.textContent = 'Localizando…';
+        limparConfirmacao();
         navigator.geolocation.getCurrentPosition(
           (position) => {
-            const lat = position.coords.latitude.toFixed(6);
-            const lng = position.coords.longitude.toFixed(6);
-            latInput.value = lat;
-            lngInput.value = lng;
-            showMapLink(lat, lng);
+            const lat = position.coords.latitude;
+            const lng = position.coords.longitude;
+            const precisao = position.coordsAccuracy || position.coords.accuracy;
             btnGeo.disabled = false;
             btnGeo.textContent = '📍 Localização capturada';
+            mostrarConfirmacao(lat, lng, precisao);
           },
           () => {
             btnGeo.disabled = false;
             btnGeo.textContent = '📍 Usar a localização do mercado';
-            alert('Não foi possível acessar sua localização. Preencha latitude e longitude manualmente.');
+            alert('Não foi possível acessar sua localização. Preencha latitude e longitude manualmente ou use o mapa abaixo.');
+            if (!mapa) inicializarMapa(-23.55, -46.63);
           },
-          { enableHighAccuracy: false, timeout: 10000, maximumAge: 300000 }
+          { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 }
         );
       });
 
-      // Atualiza link do mapa quando o usuário edita os campos manualmente.
+      btnConfirmarMapa.addEventListener('click', () => {
+        const c = coordenadaFinal();
+        coordenadasConfirmadas = { lat: c.lat, lng: c.lng };
+        atualizarCampos(c.lat, c.lng);
+        limparConfirmacao();
+        btnGeo.textContent = '📍 Ponto confirmado';
+      });
+
+      btnAjustarMapa.addEventListener('click', () => {
+        limparConfirmacao();
+        btnGeo.textContent = '📍 Usar a localização do mercado';
+        if (!mapa) inicializarMapa(-23.55, -46.63);
+      });
+
+      // Sincroniza edição manual dos campos com o mapa.
       [latInput, lngInput].forEach(input => {
         input.addEventListener('input', () => {
-          showMapLink(latInput.value.trim(), lngInput.value.trim());
+          const lat = Number(latInput.value.trim());
+          const lng = Number(lngInput.value.trim());
+          if (!Number.isNaN(lat) && !Number.isNaN(lng)) {
+            limparConfirmacao();
+            coordenadasConfirmadas = null;
+            if (mapa) {
+              mapa.setView([lat, lng], 16);
+              marcador.setLatLng([lat, lng]);
+            } else {
+              inicializarMapa(lat, lng);
+            }
+            if (mapLinkEl) {
+              const url = `https://www.openstreetmap.org/#map=16/${lat.toFixed(6)}/${lng.toFixed(6)}`;
+              mapLinkEl.innerHTML = `<p style="margin:0;font-size:13px;color:var(--muted)"><a href="${url}" target="_blank" rel="noopener">🔗 Conferir o ponto no mapa</a> · <small style="color:#d95e08">Latitude: ${lat.toFixed(6)}, Longitude: ${lng.toFixed(6)}</small></p>`;
+            }
+          }
         });
       });
+
+      // Inicializa o mapa vazio (sem coordenadas) para que continue utilizável
+      // mesmo sem GPS. Será preenchido quando o usuário digitar ou clicar.
+      inicializarMapa(-23.55, -46.63);
     </script>
   </body>
 </html>
