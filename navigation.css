@@ -84,7 +84,25 @@
 
 .pf-account-btn:hover { background: #eaf5e5; color: #176b2d; }
 .pf-account-btn:focus-visible { outline: 3px solid #f57916; outline-offset: 2px; }
-.pf-account-logout { background: #f57916; color: #fff; }
+.pf-account-logout {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  height: 40px;
+  padding: 8px 16px;
+  border: 0;
+  border-radius: 999px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+  background: #f57916;
+  color: #fff;
+  cursor: pointer;
+  flex-shrink: 0;
+}
 .pf-account-logout:hover { background: #e8690a; color: #fff; }
 .pf-account-logout:active { background: #d95e08; }
 .pf-account-logout:focus-visible { outline: 3px solid #f57916; outline-offset: 2px; }

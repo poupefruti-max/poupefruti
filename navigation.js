@@ -173,7 +173,7 @@
         email.title = user && user.email ? user.email : '';
         const btn = document.createElement('button');
         btn.type = 'button';
-        btn.className = 'pf-account-logout';
+        btn.className = 'pf-account-btn pf-account-logout';
         btn.textContent = 'Sair';
         btn.addEventListener('click', handleLogout);
         accountContainer.append(email, btn);
