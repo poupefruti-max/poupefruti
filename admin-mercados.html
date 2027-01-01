@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#064b20">
+    <title>Admin — Aprovar mercados — PoupeFruti</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
+    <style>
+      :root{--green:#188b37;--deep:#10451f;--orange:#f57916;--ink:#17251a;--muted:#66716a;--line:#e5eae3;--soft:#f5f8f0;--shadow:0 10px 30px #17351b12;--red:#b3261e}
+      *{box-sizing:border-box}body{margin:0;color:var(--ink);font-family:'DM Sans',sans-serif;background:var(--soft)}a{color:inherit;text-decoration:none}button,input,select{font:inherit;cursor:pointer}
+      button:disabled,[aria-disabled="true"],[disabled]{cursor:not-allowed;opacity:.7}
+      button:not(:disabled):hover{filter:brightness(1.08)}
+      header{height:64px;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:10}
+      .wrap{width:min(1100px,calc(100% - 32px));margin:0 auto}
+      .nav{display:flex;align-items:center;justify-content:space-between;gap:16px;height:100%}
+      .brand{display:flex;align-items:center;gap:8px;color:var(--deep);font:900 26px 'Nunito',sans-serif;letter-spacing:-1.4px;white-space:nowrap}
+      .brand b{color:var(--orange)}
+      .brand-mark{width:30px;height:30px;border-radius:8px;background:var(--green);color:#fff;display:grid;place-items:center;font-weight:800;font-size:18px}
+      .back{color:var(--green);font-weight:800;font-size:14px;margin-left:auto}
+      main{padding:28px 0 60px}
+      .page-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:22px;flex-wrap:wrap}
+      .page-head h1{font:800 26px 'Nunito',sans-serif;color:var(--deep);margin:0}
+      .page-head p{color:var(--muted);font-size:14px;margin:0}
+      .badge{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:20px;font-size:12px;font-weight:800}
+      .badge-pending{background:#fff3e2;color:#a55306;border:1px solid #f0c9a8}
+      .badge-active{background:#e9f5e3;color:#17742f;border:1px solid #dcefd1}
+      .badge-inactive{background:#f4f4f6;color:#6b7280;border:1px solid #d9dce1}
+      .counts{display:flex;gap:12px;align-items:center;margin-bottom:14px;flex-wrap:wrap}
+      .count{padding:8px 14px;border-radius:10px;background:#fff;border:1px solid var(--line);font-size:13px;font-weight:800;color:var(--deep)}
+      .count strong{font-size:16px}
+      .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:44px;padding:0 18px;border-radius:10px;border:0;font:700 14px 'DM Sans',sans-serif;white-space:nowrap;cursor:pointer}
+      .btn-primary{background:var(--green);color:#fff}
+      .btn-primary:hover{background:#12762c}
+      .btn-ghost{background:#fff;border:1px solid var(--line);color:var(--ink)}
+      .btn-ghost:hover{background:#f5f8f0}
+      .btn-danger{background:#fff;border:1px solid #f4c7c7;color:var(--red)}
+      .btn-danger:hover{background:#fdecea}
+      .btn:disabled{background:#aab6aa;color:#fff;border-color:#aab6aa;cursor:not-allowed}
+      .card{background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);overflow:hidden}
+      .card-body{padding:20px 22px}
+      .empty{padding:40px 20px;border-radius:14px;background:#fff;border:1px solid var(--line);text-align:center}
+      .empty p{color:var(--muted);font-size:14px;margin:8px 0 0}
+      .table-wrap{overflow-x:auto}
+      table{width:100%;border-collapse:collapse;font-size:14px}
+      th{text-align:left;padding:12px 14px;font-weight:800;color:var(--muted);border-bottom:1px solid var(--line);font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+      td{padding:12px 14px;border-bottom:1px solid #f2f5f3;vertical-align:middle}
+      tr:last-child td{border-bottom:0}
+      tr:hover td{background:#fbfdf8}
+      .market-name{font-weight:800;color:var(--deep)}
+      .market-meta{color:var(--muted);font-size:13px;line-height:1.4}
+      .actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+      .btn-small{height:34px;padding:0 12px;font-size:13px;font-weight:800;border-radius:8px}
+      .msg{padding:10px 14px;border-radius:10px;margin:10px 0;font-size:13px;line-height:1.5}
+      .msg--error{background:#fff7ef;border:1px solid #efcfb8;color:#8a3b18}
+      .msg--ok{background:#edf6e8;border:1px solid #dcefd1;color:#225c2d}
+      .msg--info{background:#eef4fb;border:1px solid #b9d7ea;color:#1d4e89}
+      .hidden{display:none}
+      .login-card{max-width:420px;margin:40px auto;padding:26px;background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow)}
+      .login-card h2{font:800 22px 'Nunito',sans-serif;color:var(--deep);margin:0 0 8px}
+      .login-card p{color:var(--muted);font-size:14px;margin:0 0 20px}
+      .field{margin-bottom:16px}
+      .field label{display:block;font-weight:800;font-size:13px;color:var(--deep);margin-bottom:6px}
+      .field input{width:100%;height:44px;border:1px solid var(--line);border-radius:10px;padding:0 14px;outline:none;font:inherit;font-size:14px}
+      .field input:focus{border-color:var(--green);box-shadow:0 0 0 3px #188b371a}
+      .field input::placeholder{color:#9aa39b}
+      .footer-note{margin-top:26px;padding-top:16px;border-top:1px solid var(--line);color:var(--muted);font-size:13px;text-align:center}
+      @media(max-width:640px){main{padding:20px 0 50px}.page-head h1{font-size:22px}.login-card{margin:20px 16px;padding:20px}}
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="wrap nav">
+        <a class="brand" href="index.html"><span class="brand-mark">P</span><span>PoupeFruti&nbsp;<b>Admin</b></span></a>
+        <a class="back btn btn-ghost" href="index.html">← Voltar ao site</a>
+      </div>
+    </header>
+    <main class="wrap">
+      <!-- Cartão de chave de administrador (exibido quando não autenticado) -->
+      <section class="login-card" id="login-card">
+        <h2>Chave de administrador</h2>
+        <p>Informe a chave de admin para aprovar ou desativar mercados no PoupeFruti.</p>
+        <div class="field">
+          <label for="admin-key">Chave de administrador</label>
+          <input id="admin-key" type="password" placeholder="••••••••" autocomplete="off">
+        </div>
+        <p id="login-msg" class="msg msg--error hidden" role="alert"></p>
+        <button class="btn btn-primary" id="btn-login-key">Entrar</button>
+      </section>
+
+      <!-- Lista de mercados (exibida após autenticação) -->
+      <section id="admin-section" class="hidden">
+        <div class="page-head">
+          <div>
+            <h1>Gerenciar mercados</h1>
+            <p>Aprove mercados para que apareçam no catálogo e liberem o painel de vendedor.</p>
+          </div>
+          <div class="counts" id="admin-counts"></div>
+        </div>
+        <div class="card-body" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px">
+          <button class="btn btn-primary btn-small" id="btn-refresh">Atualizar lista</button>
+          <button class="btn btn-danger btn-small" id="btn-logout">Sair do admin</button>
+        </div>
+        <p id="admin-msg" class="msg hidden" role="alert"></p>
+        <div class="table-wrap">
+          <table id="markets-table">
+            <thead>
+              <tr>
+                <th style="width:26%">Mercado</th>
+                <th style="width:22%">Localização</th>
+                <th style="width:22%">Responsável (e-mail)</th>
+                <th style="width:14%">Cadastro</th>
+                <th style="width:16%">Status</th>
+                <th>Ação</th>
+              </tr>
+            </thead>
+            <tbody id="markets-tbody"></tbody>
+          </table>
+        </div>
+        <p id="admin-empty" class="empty hidden" role="status">
+          <p>Não há mercados cadastrados.</p>
+        </p>
+      </section>
+    </main>
+    <p class="footer-note">PoupeFruti — Admin · Acesso restrito por chave de administrador. Não compartilhe esta chave.</p>
+    <script>
+      const API_BASE = 'https://poupefruti2.onrender.com/api';
+      const ADMIN_KEY_STORAGE = 'pf_admin_key';
+
+      const loginCard = document.getElementById('login-card');
+      const adminSection = document.getElementById('admin-section');
+      const adminKeyInput = document.getElementById('admin-key');
+      const loginMsg = document.getElementById('login-msg');
+      const btnLoginKey = document.getElementById('btn-login-key');
+      const btnRefresh = document.getElementById('btn-refresh');
+      const btnLogout = document.getElementById('btn-logout');
+      const countsEl = document.getElementById('admin-counts');
+      const tbody = document.getElementById('markets-tbody');
+      const emptyEl = document.getElementById('admin-empty');
+      const adminMsg = document.getElementById('admin-msg');
+
+      let adminKey = sessionStorage.getItem(ADMIN_KEY_STORAGE) || null;
+
+      function setMsg(el, text, kind = 'error') {
+        el.textContent = text;
+        el.className = 'msg msg--' + kind;
+        el.hidden = false;
+      }
+      function hideMsg(el) { el.hidden = true; }
+
+      function escHtml(value) {
+        return String(value ?? '').replace(/[&<>"']/g, c => ({
+          '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+        })[c]);
+      }
+
+      function fmtDate(value) {
+        if (!value) return '—';
+        const d = new Date(value);
+        if (Number.isNaN(d.getTime())) return '—';
+        return d.toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+      }
+
+      function statusBadge(market) {
+        const verified = market.is_verified === true;
+        const active = market.is_active === true;
+        if (verified && active) return '<span class="badge badge-active">Aprovado</span>';
+        if (verified && !active) return '<span class="badge badge-inactive">Inativo</span>';
+        return '<span class="badge badge-pending">Pendente</span>';
+      }
+
+      function actionButtons(market) {
+        const verified = market.is_verified === true;
+        const active = market.is_active === true;
+        const canApprove = !(verified && active);
+        const canDeactivate = verified && active;
+        const html = [];
+        if (canApprove) {
+          html.push('<button class="btn btn-primary btn-small" data-action="approve" data-id="' + escHtml(String(market.id)) + '" type="button">Aprovar</button>');
+        }
+        if (canDeactivate) {
+          html.push('<button class="btn btn-danger btn-small" data-action="deactivate" data-id="' + escHtml(String(market.id)) + '" type="button">Desativar</button>');
+        }
+        return html.join(' ');
+      }
+
+      function render(markets) {
+        countsEl.innerHTML = '';
+        const pending = markets.filter(m => !(m.is_verified === true)).length;
+        const approved = markets.filter(m => m.is_verified === true && m.is_active === true).length;
+        const inactive = markets.filter(m => m.is_verified === true && m.is_active === false).length;
+        const addCount = (label, value, cls) => {
+          const span = document.createElement('span');
+          span.className = 'count ' + cls;
+          span.innerHTML = '<strong>' + value + '</strong> ' + label;
+          countsEl.appendChild(span);
+        };
+        addCount('pendentes', pending, 'count-pending');
+        addCount('aprovados', approved, 'count-active');
+        addCount('inativos', inactive, 'count-inactive');
+
+        tbody.innerHTML = '';
+        if (!markets || markets.length === 0) {
+          emptyEl.hidden = false;
+          return;
+        }
+        emptyEl.hidden = true;
+        for (const m of markets) {
+          const tr = document.createElement('tr');
+          tr.innerHTML =
+            '<td><strong class="market-name">' + escHtml(m.name) + '</strong></td>' +
+            '<td><span class="market-meta">' + escHtml(m.neighborhood) + ', ' + escHtml(m.city) + ' — ' + escHtml(m.state) + '<br>' + escHtml(m.address) + '</span></td>' +
+            '<td><span class="market-meta">' + escHtml(m.owner_email || '—') + '</span></td>' +
+            '<td><span class="market-meta">' + fmtDate(m.created_at) + '</span></td>' +
+            '<td>' + statusBadge(m) + '</td>' +
+            '<td><div class="actions">' + actionButtons(m) + '</div></td>';
+          tbody.appendChild(tr);
+        }
+      }
+
+      function showAdminMsg(text, kind) { setMsg(adminMsg, text, kind); }
+      function hideAdminMsg() { hideMsg(adminMsg); }
+
+      async function fetchMarkets() {
+        hideAdminMsg();
+        try {
+          const response = await fetch(API_BASE + '/admin/markets', {
+            headers: { 'X-Admin-Key': adminKey }
+          });
+          if (response.status === 401 || response.status === 403) {
+            sessionStorage.removeItem(ADMIN_KEY_STORAGE);
+            adminKey = null;
+            loginCard.hidden = false;
+            adminSection.hidden = true;
+            adminKeyInput.value = '';
+            setMsg(loginMsg, 'Chave incorreta ou sem acesso. Tente novamente.', 'error');
+            adminKeyInput.focus();
+            return;
+          }
+          if (response.status === 503) {
+            showAdminMsg('O servidor não está configurado para administração (ADMIN_KEY ausente).', 'error');
+            return;
+          }
+          if (!response.ok) {
+            const txt = await response.text().catch(() => '');
+            showAdminMsg('Erro ao carregar mercados (' + response.status + '): ' + escHtml(txt), 'error');
+            return;
+          }
+          const markets = await response.json();
+          if (!Array.isArray(markets)) throw new Error('Resposta inválida.');
+          render(markets);
+          loginCard.hidden = true;
+          adminSection.hidden = false;
+        } catch (error) {
+          showAdminMsg('Não foi possível conectar à API. Verifique se o servidor está ligado.', 'error');
+        }
+      }
+
+      async function updateStatus(marketId, action) {
+        const btn = tbody.querySelector('button[data-id="' + escHtml(String(marketId)) + '"][data-action="' + escHtml(action) + '"]');
+        if (btn) { btn.disabled = true; btn.textContent = 'Salvando…'; }
+        try {
+          const response = await fetch(API_BASE + '/admin/markets/' + encodeURIComponent(marketId) + '/status', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'X-Admin-Key': adminKey
+            },
+            body: JSON.stringify({ action: action })
+          });
+          if (response.status === 401 || response.status === 403) {
+            sessionStorage.removeItem(ADMIN_KEY_STORAGE);
+            adminKey = null;
+            loginCard.hidden = false;
+            adminSection.hidden = true;
+            setMsg(loginMsg, 'Sessão de admin expirou. Digite a chave novamente.', 'error');
+            return;
+          }
+          if (!response.ok) {
+            const data = await response.json().catch(() => ({}));
+            throw new Error(data.error || 'Não foi possível atualizar.');
+          }
+          showAdminMsg('Mercado atualizado com sucesso.', 'ok');
+          setTimeout(fetchMarkets, 600);
+        } catch (error) {
+          showAdminMsg(error.message || 'Não foi possível atualizar o mercado.', 'error');
+          if (btn) { btn.disabled = false; btn.textContent = action === 'approve' ? 'Aprovar' : 'Desativar'; }
+        }
+      }
+
+      btnLoginKey.addEventListener('click', () => {
+        const key = adminKeyInput.value.trim();
+        if (!key) {
+          setMsg(loginMsg, 'Informe a chave de administrador.', 'error');
+          adminKeyInput.focus();
+          return;
+        }
+        adminKey = key;
+        sessionStorage.setItem(ADMIN_KEY_STORAGE, key);
+        fetchMarkets();
+      });
+
+      btnRefresh.addEventListener('click', fetchMarkets);
+
+      btnLogout.addEventListener('click', () => {
+        sessionStorage.removeItem(ADMIN_KEY_STORAGE);
+        adminKey = null;
+        loginCard.hidden = false;
+        adminSection.hidden = true;
+        adminKeyInput.value = '';
+        hideAdminMsg();
+        hideMsg(loginMsg);
+      });
+
+      tbody.addEventListener('click', (event) => {
+        const btn = event.target.closest('button[data-action][data-id]');
+        if (!btn) return;
+        event.preventDefault();
+        const action = btn.getAttribute('data-action');
+        const id = btn.getAttribute('data-id');
+        updateStatus(id, action);
+      });
+
+      // Inicialização: se houver chave salva, já carrega a lista.
+      if (adminKey) {
+        fetchMarkets();
+      } else {
+        loginCard.hidden = false;
+        adminSection.hidden = true;
+      }
+    </script>
+  </body>
+</html>
