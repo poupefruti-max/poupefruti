@@ -57,7 +57,7 @@
       .msg--error{background:#fff7ef;border:1px solid #efcfb8;color:#8a3b18}
       .msg--ok{background:#edf6e8;border:1px solid #dcefd1;color:#225c2d}
       .msg--info{background:#eef4fb;border:1px solid #b9d7ea;color:#1d4e89}
-      .hidden{display:none}
+      [hidden]{display:none !important}
       .login-card{max-width:420px;margin:40px auto;padding:26px;background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow)}
       .login-card h2{font:800 22px 'Nunito',sans-serif;color:var(--deep);margin:0 0 8px}
       .login-card p{color:var(--muted);font-size:14px;margin:0 0 20px}
@@ -86,12 +86,12 @@
           <label for="admin-key">Chave de administrador</label>
           <input id="admin-key" type="password" placeholder="••••••••" autocomplete="off">
         </div>
-        <p id="login-msg" class="msg msg--error hidden" role="alert"></p>
+        <p id="login-msg" class="msg msg--error" role="alert" hidden></p>
         <button class="btn btn-primary" id="btn-login-key">Entrar</button>
       </section>
 
       <!-- Lista de mercados (exibida após autenticação) -->
-      <section id="admin-section" class="hidden">
+      <section id="admin-section" hidden>
         <div class="page-head">
           <div>
             <h1>Gerenciar mercados</h1>
@@ -103,7 +103,7 @@
           <button class="btn btn-primary btn-small" id="btn-refresh">Atualizar lista</button>
           <button class="btn btn-danger btn-small" id="btn-logout">Sair do admin</button>
         </div>
-        <p id="admin-msg" class="msg hidden" role="alert"></p>
+        <p id="admin-msg" class="msg" role="alert" hidden></p>
         <div class="table-wrap">
           <table id="markets-table">
             <thead>
@@ -119,9 +119,9 @@
             <tbody id="markets-tbody"></tbody>
           </table>
         </div>
-        <p id="admin-empty" class="empty hidden" role="status">
+        <div id="admin-empty" class="empty" hidden role="status">
           <p>Não há mercados cadastrados.</p>
-        </p>
+        </div>
       </section>
     </main>
     <p class="footer-note">PoupeFruti — Admin · Acesso restrito por chave de administrador. Não compartilhe esta chave.</p>
@@ -246,12 +246,25 @@
             return;
           }
           if (response.status === 503) {
-            showAdminMsg('O servidor não está configurado para administração (ADMIN_KEY ausente).', 'error');
+            if (adminSection.hidden) {
+              loginCard.hidden = false;
+              adminSection.hidden = true;
+              setMsg(loginMsg, 'O servidor não está configurado para administração (ADMIN_KEY ausente).', 'error');
+            } else {
+              showAdminMsg('O servidor não está configurado para administração (ADMIN_KEY ausente).', 'error');
+            }
             return;
           }
           if (!response.ok) {
             const txt = await response.text().catch(() => '');
-            showAdminMsg('Erro ao carregar mercados (' + response.status + '): ' + escHtml(txt), 'error');
+            const msg = 'Erro ao carregar mercados (' + response.status + '): ' + escHtml(txt);
+            if (adminSection.hidden) {
+              loginCard.hidden = false;
+              adminSection.hidden = true;
+              setMsg(loginMsg, msg, 'error');
+            } else {
+              showAdminMsg(msg, 'error');
+            }
             return;
           }
           const markets = await response.json();
@@ -260,7 +273,14 @@
           loginCard.hidden = true;
           adminSection.hidden = false;
         } catch (error) {
-          showAdminMsg('Não foi possível conectar à API. Verifique se o servidor está ligado.', 'error');
+          const msg = 'Não foi possível conectar à API. Verifique se o servidor está ligado.';
+          if (adminSection.hidden) {
+            loginCard.hidden = false;
+            adminSection.hidden = true;
+            setMsg(loginMsg, msg, 'error');
+          } else {
+            showAdminMsg(msg, 'error');
+          }
         }
       }
 
@@ -303,9 +323,22 @@
           adminKeyInput.focus();
           return;
         }
+        btnLoginKey.disabled = true;
+        btnLoginKey.textContent = 'Entrando…';
         adminKey = key;
         sessionStorage.setItem(ADMIN_KEY_STORAGE, key);
-        fetchMarkets();
+        fetchMarkets().finally(() => {
+          btnLoginKey.disabled = false;
+          btnLoginKey.textContent = 'Entrar';
+        });
+      });
+
+      // Permitir entrar apertando Enter no campo da chave.
+      adminKeyInput.addEventListener('keydown', (event) => {
+        if (event.key === 'Enter') {
+          event.preventDefault();
+          btnLoginKey.click();
+        }
       });
 
       btnRefresh.addEventListener('click', fetchMarkets);
