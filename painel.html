@@ -224,7 +224,11 @@
         });
         if (response.status === 401) { goToLogin(); throw new Error('Sessão encerrada.'); }
         const data = await response.json();
-        if (!response.ok) throw new Error(data.error || 'Não foi possível carregar os dados.');
+        if (!response.ok) {
+          const err = new Error(data.error || 'Não foi possível carregar os dados.');
+          err.status = response.status;
+          throw err;
+        }
         return data;
       }
 
@@ -278,6 +282,7 @@
         offerForm.weight_kg.value = offer.weight_kg || '';
         offerForm.quantity_total.value = offer.quantity_total;
         offerForm.quantity_available.value = offer.quantity_available;
+        offerForm.dataset.quantityAvailableOriginal = String(offer.quantity_available);
         offerForm.price.value = offer.price;
         offerForm.original_price.value = offer.original_price;
         offerForm.pickup_starts_at = offer.pickup_starts_at;
@@ -587,13 +592,20 @@
         const data = Object.fromEntries(new FormData(offerForm));
         data.market_id = Number(id);
         data.quantity_total = Number(data.quantity_total);
-        data.quantity_available = Number(data.quantity_available);
         data.price = Number(data.price);
         data.original_price = Number(data.original_price);
         if (Number(data.original_price) < Number(data.price) || data.pickup_ends_at <= data.pickup_starts_at) {
           feedback.textContent = 'Confira o preço original e a janela de retirada.';
           feedback.className = 'hint hint--error';
           return;
+        }
+        // Só envia quantity_available se o usuário alterou o valor, junto com o
+        // original que foi carregado, para detectar perda de atualização concorrente.
+        const quantityAvailableOriginal = Number(offerForm.dataset.quantityAvailableOriginal || offerForm.quantity_available.value);
+        const quantityAvailableNow = Number(data.quantity_available);
+        if (quantityAvailableNow !== quantityAvailableOriginal) {
+          data.quantity_available = quantityAvailableNow;
+          data.quantity_available_original = quantityAvailableOriginal;
         }
         if (data.quantity_available < 0) {
           feedback.textContent = 'A quantidade disponível não pode ser negativa.';
@@ -612,6 +624,13 @@
           resetEditState();
           await refreshDashboard();
         } catch (error) {
+          if (error.status === 409 || (error.message && error.message.includes('estoque'))) {
+            feedback.textContent = 'O estoque foi alterado por outro usuário. Recarregando os dados…';
+            feedback.className = 'hint hint--error';
+            resetEditState();
+            await refreshDashboard();
+            return;
+          }
           feedback.textContent = 'Erro: ' + (error.message || 'Não foi possível salvar o sacolão.');
           feedback.className = 'hint hint--error';
         } finally {
