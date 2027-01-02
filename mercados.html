@@ -79,7 +79,10 @@
                 <div class="field"><label for="market-name">Nome do mercado</label><input id="market-name" name="name" type="text" placeholder="Mercadinho da Esquina" required></div>
                 <div class="field"><label for="market-phone">Telefone</label><input id="market-phone" name="phone" type="tel" placeholder="(11) 9999-9999" required></div>
               </div>
-              <div class="field"><label for="market-address">Endereço</label><input id="market-address" name="address" type="text" placeholder="Rua das Flores, 120" required></div>
+              <div class="field-row">
+                <div class="field"><label for="market-address">Rua</label><input id="market-address" name="address" type="text" placeholder="Rua das Flores" required></div>
+                <div class="field"><label for="market-number">Número</label><input id="market-number" name="number" type="text" placeholder="120" required></div>
+              </div>
               <div class="field-row">
                 <div class="field"><label for="market-neighborhood">Bairro</label><input id="market-neighborhood" name="neighborhood" type="text" placeholder="Vila Mariana" required></div>
                 <div class="field"><label for="market-city">Cidade</label><input id="market-city" name="city" type="text" placeholder="São Paulo" required></div>
@@ -187,6 +190,11 @@
           delete data.password;
         }
 
+        // Monta o address com rua e número (ou só rua se for S/N)
+        const rua = data.address.trim();
+        const numero = data.number.trim();
+        data.address = numero && numero.toUpperCase() !== 'S/N' ? `${rua}, ${numero}` : rua;
+
         try {
           const headers = { 'Content-Type': 'application/json' };
           if (token) headers.Authorization = `Bearer ${token}`;
@@ -227,6 +235,7 @@
       const marketCityInput = document.getElementById('market-city');
       const marketStateInput = document.getElementById('market-state');
       const marketPostalCodeInput = document.getElementById('market-postal-code');
+      const marketNumberInput = document.getElementById('market-number');
 
       let coordenadasSelecionadas = null; // {lat, lng, endereco} escolhido pelo usuário
 
@@ -255,6 +264,7 @@
 
       async function buscarEndereco() {
         const rua = marketAddressInput.value.trim();
+        const numero = marketNumberInput.value.trim();
         const bairro = marketNeighborhoodInput.value.trim();
         const cidade = marketCityInput.value.trim();
         const estado = marketStateInput.value.trim();
@@ -265,6 +275,9 @@
           return;
         }
 
+        // Monta street para a busca: "Rua, Número" ou só "Rua" se for S/N
+        const ruaComNumero = numero && numero.toUpperCase() !== 'S/N' ? `${rua}, ${numero}` : rua;
+
         btnLocalizarEndereco.disabled = true;
         btnLocalizarEndereco.textContent = 'Buscando…';
         enderecoEncontradoEl.innerHTML = '';
@@ -272,7 +285,7 @@
 
         try {
           const params = new URLSearchParams();
-          if (rua) params.set('street', rua);
+          if (ruaComNumero) params.set('street', ruaComNumero);
           if (bairro) params.set('city', bairro);
           if (cidade) params.set('city', cidade);
           if (estado) params.set('state', estado);
@@ -317,7 +330,7 @@
       btnLocalizarEndereco.addEventListener('click', buscarEndereco);
 
       // Se qualquer campo de endereço mudar, apaga as coordenadas e pede nova busca.
-      [marketAddressInput, marketNeighborhoodInput, marketCityInput, marketStateInput, marketPostalCodeInput].forEach(input => {
+      [marketAddressInput, marketNumberInput, marketNeighborhoodInput, marketCityInput, marketStateInput, marketPostalCodeInput].forEach(input => {
         input.addEventListener('input', () => {
           limparCoordenadas();
         });
