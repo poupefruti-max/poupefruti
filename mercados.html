@@ -278,7 +278,7 @@
           if (estado) params.set('state', estado);
           if (cep) params.set('postalcode', cep);
 
-          const response = await fetch(`${API_BASE}/api/geocode?${params}`);
+          const response = await fetch(`${API_BASE}/geocode?${params}`);
           const data = await response.json();
 
           if (!response.ok) {
