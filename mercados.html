@@ -98,8 +98,10 @@
                 <div class="field"><label for="market-longitude">Longitude</label><input id="market-longitude" name="longitude" type="number" step="any" placeholder="ex: -46.6340" required></div>
               </div>
               <div class="field full" id="geo-action">
-                <button type="button" id="btn-use-geolocation" class="submit" style="background:transparent;border:1px solid var(--line);color:var(--ink);width:auto;padding:14px 20px;font-weight:600">📍 Usar a localização do mercado</button>
-                <p style="margin:6px 0 0;font-size:13px;color:var(--muted)">Toque somente se você estiver no mercado agora.</p>
+                <label for="address-search" style="display:block;font-weight:700;font-size:13px;margin-bottom:7px;color:#344238">Buscar endereço no mapa</label>
+                <input id="address-search" type="text" placeholder="Ex: Rua das Flores, 120 - Vila Mariana, São Paulo, SP" style="width:100%;height:49px;border:1px solid #dce4da;border-radius:11px;padding:0 14px;outline:none;color:var(--ink);background:#fff">
+                <button type="button" id="btn-search-address" class="submit" style="margin-top:10px;width:auto;padding:12px 20px;font-weight:600">Buscar</button>
+                <div id="address-options" style="margin-top:8px"></div>
               </div>
               <div id="mapa"></div>
               <div id="precisao" class="precisao" style="display:none"></div>
@@ -221,23 +223,23 @@
         loadMyMarkets();
       }
 
-      // Mapa Leaflet para confirmação de localização.
+      // Mapa Leaflet para confirmação de localização via busca de endereço.
       const mapaEl = document.getElementById('mapa');
-      const precisaoEl = document.getElementById('precisao');
       const confirmacaoEl = document.getElementById('confirmacao');
       const confirmacaoTexto = document.getElementById('confirmacao-texto');
       const btnConfirmarMapa = document.getElementById('btn-confirmar-mapa');
       const btnAjustarMapa = document.getElementById('btn-ajustar-mapa');
-      const btnGeo = document.getElementById('btn-use-geolocation');
+      const btnSearchAddress = document.getElementById('btn-search-address');
+      const addressSearch = document.getElementById('address-search');
+      const addressOptions = document.getElementById('address-options');
       const latInput = document.getElementById('market-latitude');
       const lngInput = document.getElementById('market-longitude');
       const mapLinkEl = document.getElementById('map-link');
 
       let mapa = null;
       let marcador = null;
-      let coordenadasSugeridas = null; // {lat, lng} sugeridas pelo GPS, ainda não confirmadas
+      let coordenadasSugeridas = null; // {lat, lng} sugeridas pela busca, ainda não confirmadas
       let coordenadasConfirmadas = null; // {lat, lng} confirmadas pelo usuário
-      let precisaoSugerida = null; // metros
 
       function atualizarCampos(lat, lng) {
         latInput.value = lat.toFixed(6);
@@ -259,16 +261,15 @@
         marcador.on('dragend', () => {
           const pos = marcador.getLatLng();
           coordenadasSugeridas = { lat: pos.lat, lng: pos.lng };
-          precisaoSugerida = null; // arrastou, não tem precisão do GPS
-          precisaoEl.style.display = 'none';
+          coordenadasConfirmadas = null;
           confirmacaoEl.style.display = 'none';
           atualizarCampos(pos.lat, pos.lng);
         });
       }
 
-      function mostrarConfirmacao(lat, lng, precisao) {
+      function mostrarConfirmacao(lat, lng, endereco) {
         coordenadasSugeridas = { lat, lng };
-        precisaoSugerida = precisao;
+        coordenadasConfirmadas = null;
         atualizarCampos(lat, lng);
         if (mapa) {
           mapa.setView([lat, lng], 16);
@@ -276,21 +277,14 @@
         } else {
           inicializarMapa(lat, lng);
         }
-        const texto = precisao != null
-          ? `O GPS sugere este ponto (precisão aproximada: ${Math.round(precisao)} m). Confirme ou ajuste o marcador antes de enviar.`
-          : `O GPS sugere este ponto. Confirme ou ajuste o marcador antes de enviar.`;
-        confirmacaoTexto.innerHTML = texto;
-        if (precisao != null && precisao > 100) {
-          confirmacaoTexto.innerHTML += ` <span class="precisao--ruim">⚠️ A precisão está acima de 100 m, verifique se o marcador está no lugar certo.</span>`;
-        }
+        confirmacaoTexto.innerHTML = `Endereço encontrado: <b>${escHtml(endereco)}</b>. Confirme ou ajuste o marcador antes de enviar.`;
         confirmacaoEl.style.display = 'block';
       }
 
       function limparConfirmacao() {
         coordenadasSugeridas = null;
-        precisaoSugerida = null;
+        coordenadasConfirmadas = null;
         confirmacaoEl.style.display = 'none';
-        precisaoEl.style.display = 'none';
       }
 
       function coordenadaFinal() {
@@ -300,44 +294,86 @@
         };
       }
 
-      btnGeo.addEventListener('click', () => {
-        if (!navigator.geolocation) {
-          alert('Seu navegador não suporta geolocalização. Preencha latitude e longitude manualmente.');
+      function escHtml(value) {
+        return String(value ?? '').replace(/[&<>"']/g, c => ({
+          '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+        })[c]);
+      }
+
+      async function buscarEndereco() {
+        const rua = document.getElementById('market-address').value.trim();
+        const bairro = document.getElementById('market-neighborhood').value.trim();
+        const cidade = document.getElementById('market-city').value.trim();
+        const estado = document.getElementById('market-state').value.trim();
+        const cep = document.getElementById('market-postal-code').value.trim();
+
+        if (!rua && !cidade && !estado && !cep) {
+          addressOptions.innerHTML = '<p style="color:#a55306">Informe pelo menos endereço, bairro, cidade ou CEP para buscar.</p>';
           return;
         }
-        btnGeo.disabled = true;
-        btnGeo.textContent = 'Localizando…';
+
+        btnSearchAddress.disabled = true;
+        btnSearchAddress.textContent = 'Buscando…';
+        addressOptions.innerHTML = '';
         limparConfirmacao();
-        navigator.geolocation.getCurrentPosition(
-          (position) => {
-            const lat = position.coords.latitude;
-            const lng = position.coords.longitude;
-            const precisao = position.coordsAccuracy || position.coords.accuracy;
-            btnGeo.disabled = false;
-            btnGeo.textContent = '📍 Localização capturada';
-            mostrarConfirmacao(lat, lng, precisao);
-          },
-          () => {
-            btnGeo.disabled = false;
-            btnGeo.textContent = '📍 Usar a localização do mercado';
-            alert('Não foi possível acessar sua localização. Preencha latitude e longitude manualmente ou use o mapa abaixo.');
+
+        try {
+          const params = new URLSearchParams();
+          if (rua) params.set('street', rua);
+          if (cidade) params.set('city', cidade);
+          if (estado) params.set('state', estado);
+          if (cep) params.set('postalcode', cep);
+
+          const response = await fetch(`${API_BASE}/api/geocode?${params}`);
+          const data = await response.json();
+
+          if (!response.ok) {
+            addressOptions.innerHTML = `<p style="color:#a55306">${escHtml(data.error || 'Erro ao buscar endereço.')}</p>`;
+            return;
+          }
+
+          const opcoes = data.opcoes || [];
+          if (!opcoes.length) {
+            addressOptions.innerHTML = '<p style="color:#a55306">Não encontramos endereços para essa busca. Tente ajustar rua, bairro, cidade ou CEP. Você ainda pode marcar o ponto diretamente no mapa.</p>';
             if (!mapa) inicializarMapa(-23.55, -46.63);
-          },
-          { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 }
-        );
-      });
+            return;
+          }
+
+          addressOptions.innerHTML = '<p style="font-size:13px;color:var(--muted);margin-bottom:6px">Escolha o endereço correto:</p>';
+          opcoes.forEach((opcao, idx) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'submit';
+            btn.style.cssText = 'width:100%;text-align:left;padding:8px 12px;margin-bottom:4px;background:#fff;border:1px solid var(--line);border-radius:8px;color:var(--ink);font-size:13px;cursor:pointer';
+            btn.innerHTML = `<div style="font-weight:700">${escHtml(opcao.endereco)}</div><div style="font-size:12px;color:var(--muted)">Lat: ${opcao.lat.toFixed(6)}, Lng: ${opcao.lng.toFixed(6)}</div>`;
+            btn.onclick = () => {
+              mostrarConfirmacao(opcao.lat, opcao.lng, opcao.endereco);
+              addressOptions.innerHTML = '';
+            };
+            addressOptions.appendChild(btn);
+          });
+        } catch (error) {
+          addressOptions.innerHTML = '<p style="color:#a55306">Não foi possível consultar o serviço de endereços. Tente novamente mais tarde ou marque o ponto diretamente no mapa.</p>';
+          if (!mapa) inicializarMapa(-23.55, -46.63);
+        } finally {
+          btnSearchAddress.disabled = false;
+          btnSearchAddress.textContent = 'Buscar';
+        }
+      }
+
+      btnSearchAddress.addEventListener('click', buscarEndereco);
 
       btnConfirmarMapa.addEventListener('click', () => {
         const c = coordenadaFinal();
         coordenadasConfirmadas = { lat: c.lat, lng: c.lng };
         atualizarCampos(c.lat, c.lng);
         limparConfirmacao();
-        btnGeo.textContent = '📍 Ponto confirmado';
+        btnSearchAddress.textContent = '📍 Ponto confirmado';
       });
 
       btnAjustarMapa.addEventListener('click', () => {
         limparConfirmacao();
-        btnGeo.textContent = '📍 Usar a localização do mercado';
+        btnSearchAddress.textContent = 'Buscar';
         if (!mapa) inicializarMapa(-23.55, -46.63);
       });
 
@@ -364,7 +400,7 @@
       });
 
       // Inicializa o mapa vazio (sem coordenadas) para que continue utilizável
-      // mesmo sem GPS. Será preenchido quando o usuário digitar ou clicar.
+      // mesmo sem busca. Será preenchido quando o usuário buscar ou clicar.
       inicializarMapa(-23.55, -46.63);
     </script>
   </body>
